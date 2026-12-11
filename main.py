@@ -1,5 +1,6 @@
-from astrbot.api import star
-from astrbot.api.event import AstrMessageEvent, filter
+from astrbot.api.event import AstrMessageEvent
+from astrbot.core.star import Context, Star
+from astrbot.core.star.register import register_command as command
 
 from .commands.achievements import AchievementManager, AchievementsCommand
 from .commands.cow import CowCommand
@@ -16,13 +17,13 @@ from .data import GameManager, UserManager
 from .utils.logger_manager import PluginLogger, UserActionLogger
 
 
-class Main(star.Star):
+class Main(Star):
     """互动游戏插件入口类 - 负责命令注册和初始化"""
 
     author = "祁筱欣"
     name = "astrbot_plugin_interactive"
 
-    def __init__(self, context: star.Context, config: dict | None = None) -> None:
+    def __init__(self, context: Context, config: dict | None = None) -> None:
         super().__init__(context, config)
         self.plugin_id = "astrbot_plugin_interactive"
 
@@ -151,28 +152,28 @@ class Main(star.Star):
         )
 
     # ========== 命令注册 ==========
-    @filter.command("guess")
+    @command("guess")
     async def guess(self, event: AstrMessageEvent, message: str = "") -> None:
         """猜数字游戏"""
         user_id = event.get_sender_id()
         self.logger.debug(f"用户 {user_id} 执行 guess 命令: {message}")
         await self.guess_command.handle(event, message)
 
-    @filter.command("sign")
+    @command("sign")
     async def sign(self, event: AstrMessageEvent) -> None:
         """每日签到"""
         user_id = event.get_sender_id()
         self.logger.debug(f"用户 {user_id} 执行 sign 命令")
         await self.sign_command.handle(event)
 
-    @filter.command("lottery")
+    @command("lottery")
     async def lottery(self, event: AstrMessageEvent) -> None:
         """消耗10积分抽奖"""
         user_id = event.get_sender_id()
         self.logger.debug(f"用户 {user_id} 执行 lottery 命令")
         await self.lottery_command.handle(event)
 
-    @filter.command("shop")
+    @command("shop")
     async def shop(
         self, event: AstrMessageEvent, action: str = "", item_id: str = ""
     ) -> None:
@@ -183,41 +184,41 @@ class Main(star.Star):
         )
         await self.shop_command.handle(event, action, item_id)
 
-    @filter.command("use")
+    @command("use")
     async def use_item(self, event: AstrMessageEvent, item_id: str = "") -> None:
         """使用物品"""
         user_id = event.get_sender_id()
         self.logger.debug(f"用户 {user_id} 执行 use 命令: item_id={item_id}")
         await self.use_command.handle(event, item_id)
 
-    @filter.command("inventory")
+    @command("inventory")
     async def inventory(self, event: AstrMessageEvent) -> None:
         """查看物品栏"""
         user_id = event.get_sender_id()
         self.logger.debug(f"用户 {user_id} 执行 inventory 命令")
         await self.inventory_command.handle(event)
 
-    @filter.command("achievements")
+    @command("achievements")
     async def achievements(self, event: AstrMessageEvent) -> None:
         """查看成就"""
         user_id = event.get_sender_id()
         self.logger.debug(f"用户 {user_id} 执行 achievements 命令")
         await self.achievements_command.handle(event)
 
-    @filter.command("profile")
+    @command("profile")
     async def profile(self, event: AstrMessageEvent) -> None:
         """查看个人资料"""
         user_id = event.get_sender_id()
         self.logger.debug(f"用户 {user_id} 执行 profile 命令")
         await self.profile_command.handle(event)
 
-    @filter.command("interactive")
+    @command("interactive")
     async def interactive_help(self, event: AstrMessageEvent) -> None:
         """互动功能帮助"""
         self.logger.debug("执行 interactive_help 命令")
         await self.help_command.handle(event)
 
-    @filter.command("cow")
+    @command("cow")
     async def cow(
         self, event: AstrMessageEvent, action: str = "", nickname: str = ""
     ) -> None:
@@ -228,7 +229,7 @@ class Main(star.Star):
         )
         await self.cow_command.handle(event, action, nickname)
 
-    @filter.command("spin")
+    @command("spin")
     async def spin(self, event: AstrMessageEvent, message: str = "") -> None:
         """幸运转盘"""
         user_id = event.get_sender_id()

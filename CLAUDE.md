@@ -25,8 +25,8 @@ git log --show-signature   # 确认签名落在个人密钥上
 
 ```
 用户消息 "/guess start" 或 "/sign" 等
-  └─ main.py: Main(star.Star)
-       ├─ @filter.command 注册薄封装方法（get_sender_id + 日志）
+  └─ main.py: Main(Star)
+       ├─ @command("xxx")（register_command）注册薄封装方法（get_sender_id + 日志）
        └─ 委托 commands/xxx.py XxxCommand.handle(event, ...)
             ├─ UserManager   # star.get_kv_data/set_kv_data，键 f"{platform}:{user_id}"
             │                # 新用户档案初始化、冷却/限频前置、积分增减
@@ -38,7 +38,7 @@ git log --show-signature   # 确认签名落在个人密钥上
 
 | 文件 | 职责 |
 | --- | --- |
-| `main.py` | `Main(star.Star)`：命令注册薄封装、`_init_config` 配置合并（`_conf_schema.json` 同构默认值）、`get_config(*keys)` 统一读取入口 |
+| `main.py` | `Main(Star)`：命令注册薄封装（`@command`）、`_init_config` 配置合并（`_conf_schema.json` 同构默认值）、`get_config(*keys)` 统一读取入口 |
 | `commands/` | 11 个 Command 类（guess/sign/lottery/shop/use/inventory/achievements/profile/help/cow/spin），真实业务逻辑全部在此 |
 | `data/` | `UserManager`（KV 持久化用户档案 + 冷却检查）、`GameManager`（内存局内状态）、`AchievementManager`（成就判定） |
 | `config/` | 静态游戏数值常量模块（shop_items / lottery_items / cow_config / spin_config / achievements） |
@@ -48,11 +48,11 @@ git log --show-signature   # 确认签名落在个人密钥上
 
 ## 修改时的注意点
 
-- **新增命令四步走**：`commands/xxx.py` 新 Command 类 → `commands/__init__.py` 导出 → `Main.__init__` 实例化 → `main.py` 注册薄封装方法（`@filter.command`）；注册方法里只取 sender_id 记日志，**禁止写业务逻辑**；同步更新 `commands/help.py` 帮助文本与 README。
+- **新增命令四步走**：`commands/xxx.py` 新 Command 类 → `commands/__init__.py` 导出 → `Main.__init__` 实例化 → `main.py` 注册薄封装方法（`@command`，命令名与方法名可不同）；注册方法里只取 sender_id 记日志，**禁止写业务逻辑**；同步更新 `commands/help.py` 帮助文本与 README。
 - **配置双写**：新增配置项必须 `_conf_schema.json`（后台声明）与 `main.py _init_config` defaults（代码默认值）两处同步修改；游戏数值（商品/奖品池/牛牛规则）走 `config/` 常量模块，不要在 Command 里散落硬编码。
 - **用户数据键带平台前缀**：`f"{platform}:{user_id}"`，防跨平台串号；局内状态只在内存，不要把长期数据写进 GameManager。
 - **冷却前置不可绕过**：命令入口先过 UserManager 的 `command_cooldown` / `daily_command_limit` 检查再进业务逻辑。
-- **改源码前先查 AstrBot 上游源码（强制）**：涉及 `event.set_result` / `MessageEventResult` / `filter` / `Star` / `get_kv_data` 等 AstrBot API 修改，动手前先查上游源码（`AstrBot/` 目录已在本工作区，重点 `astrbot/core/platform/astr_message_event.py`、`astrbot/core/message/message_event_result.py`、`astrbot/api/`），以源码契约为唯一事实（AGENTS.md §3.6）。
+- **改源码前先查 AstrBot 上游源码（强制）**：涉及 `event.set_result` / `MessageEventResult` / `command`（register_command）/ `Star` / `get_kv_data` 等 AstrBot API 修改，动手前先查上游源码（`AstrBot/` 目录已在本工作区，重点 `astrbot/core/platform/astr_message_event.py`、`astrbot/core/message/message_event_result.py`、`astrbot/api/all.py` 对外导出清单），以源码契约为唯一事实（AGENTS.md §3.6）。注意 AstrBot 4.x 起旧路径 `astrbot.api.star` / `astrbot.api.event.filter` 已移除，导入一律走 `astrbot.core.star` / `astrbot.core.star.register`（`astrbot.api.event` 兼容层仍导出 `AstrMessageEvent` / `MessageEventResult`）。
 - **文档 vs 实现**：`docs/` 下 30+ 子系统文档多为 FEATURE_ROADMAP.md 迭代规划，**不可当现状**——动手前先确认该文档对应功能是否已实现。
 - **提交必须是中文**（Angular 格式 `type(scope): subject`，AGENTS.md §1）；`docs`/`chore` 等提交同样走签名流程。
 - **CNB 推送约束**：禁止直接 push 主分支，走 PR。`.cnb.yml` 的 `main: push` 事件是 git-sync 镜像同步；由于存在这个同步 stage，按 AGENTS.md §3.5 **必须在 GitHub 镜像仓库创建完全一致的 PR**（同名、同分支、同内容），双侧 PR 一次建齐，不建 GitHub PR 则双端不同步。

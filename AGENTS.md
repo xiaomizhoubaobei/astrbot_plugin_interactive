@@ -145,7 +145,7 @@ bash install_gpg_keys.sh
 ## 5. 特定业务逻辑指导 (Domain Specifics)
 
 ### 5.1 命令注册与指令链路
-- **注册即分发**：`main.py` 的 `Main(star.Star)` 用 `@filter.command("xxx")` 注册薄封装方法（取 `event.get_sender_id()`、记日志），真实逻辑全部委托给 `commands/` 下同名 `XxxCommand` 类的 `handle()`；新增功能 = 新建 `commands/xxx.py` 类 + `main.py` 注册方法 + `commands/__init__.py` 导出 + `__init__` 中实例化四步走齐，**不要在注册方法里写业务逻辑**。
+- **注册即分发**：`main.py` 的 `Main(Star)` 用 `@command("xxx")`（`astrbot.core.star.register.register_command`）注册薄封装方法（取 `event.get_sender_id()`、记日志；命令名与方法名可不同），真实逻辑全部委托给 `commands/` 下同名 `XxxCommand` 类的 `handle()`；新增功能 = 新建 `commands/xxx.py` 类 + `main.py` 注册方法 + `commands/__init__.py` 导出 + `__init__` 中实例化四步走齐，**不要在注册方法里写业务逻辑**。
 - **子命令模式**：`shop buy <商品ID>`、`cow feed`、`spin pay` 等通过方法参数（如 `action: str = ""`、`nickname: str = ""`）接收，由 Command 内部 switch 分发；无参数的命令也保留空参签名保持一致。
 - **帮助即代码**：`commands/help.py` 的帮助文本与真实命令保持同步，新命令上线必须同步更新该文本。
 - **动手前查源码**：改动涉及 `event.set_result` / `MessageEventResult` / `filter` / `Star` 等 AstrBot API 时，先按 §3.6 查阅上游源码，不凭记忆改。
@@ -686,7 +686,7 @@ python3 /app/scripts/bailian-memory.py delete --node-id node_abc
 
 ```
 .
-├── main.py            # 插件主入口：Main(star.Star)，命令注册薄封装 + _init_config 配置合并
+├── main.py            # 插件主入口：Main(Star)，@command 注册薄封装 + _init_config 配置合并
 ├── commands/          # 11 个 Command 类（guess/sign/lottery/shop/use/inventory/
 │                      #   achievements/profile/help/cow/spin），真实业务逻辑所在
 ├── data/              # UserManager（KV 持久化用户档案）/ GameManager（内存局内状态）
@@ -711,8 +711,8 @@ python3 /app/scripts/bailian-memory.py delete --node-id node_abc
 AstrBot 消息事件（/guess /sign /lottery /shop …）
       │
       ▼
-main.py  Main(star.Star)
-      │   @filter.command("xxx") 注册方法：get_sender_id + 日志
+main.py  Main(Star)
+      │   @command("xxx") 注册方法：get_sender_id + 日志
       ▼
 commands/xxx.py  XxxCommand.handle(event, ...)
       │
