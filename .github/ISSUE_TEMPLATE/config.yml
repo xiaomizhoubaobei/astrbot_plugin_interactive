@@ -1,0 +1,6 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 查看功能迭代规划（提交功能建议前先查阅）
+    url: https://github.com/xiaomizhoubaobei/astrbot_plugin_interactive/blob/main/FEATURE_ROADMAP.md
+  - name: 查看插件使用说明
+    url: https://github.com/xiaomizhoubaobei/astrbot_plugin_interactive/blob/main/README.md
