@@ -20,16 +20,17 @@ class AchievementManager:
         unlocked = []
 
         for achievement in ACHIEVEMENTS:
-            if achievement["id"] not in user_data["achievements"]:
-                if self._check_condition(achievement, user_data):
-                    user_data["achievements"].append(achievement["id"])
-                    user_data["points"] += achievement["reward"]
-                    unlocked.append(
-                        f"🎖️ {achievement['name']} - {achievement['description']} (+{achievement['reward']}积分)"
-                    )
-                    self.logger.info(
-                        f"[{self.logger}] 用户 {user_id}@{platform} 解锁成就: {achievement['name']}"
-                    )
+            if achievement["id"] not in user_data[
+                "achievements"
+            ] and self._check_condition(achievement, user_data):
+                user_data["achievements"].append(achievement["id"])
+                user_data["points"] += achievement["reward"]
+                unlocked.append(
+                    f"🎖️ {achievement['name']} - {achievement['description']} (+{achievement['reward']}积分)"
+                )
+                self.logger.info(
+                    f"[{self.logger.plugin_name}] 用户 {user_id}@{platform} 解锁成就: {achievement['name']}"
+                )
 
         if unlocked:
             await self.user_manager.update_user_data(user_id, platform, user_data)
@@ -72,7 +73,8 @@ class AchievementManager:
                 try:
                     entry_date = datetime.strptime(entry["date"], "%Y-%m-%d").date()
                     dates.add(entry_date)
-                except:
+                except (ValueError, KeyError, TypeError) as e:
+                    self.logger.warning(f"转盘历史记录日期解析失败，跳过该条: {e}")
                     continue
             # 检查今天和前6天是否都有记录
             for i in range(7):

@@ -155,21 +155,21 @@ class Main(star.Star):
     async def guess(self, event: AstrMessageEvent, message: str = "") -> None:
         """猜数字游戏"""
         user_id = event.get_sender_id()
-        self.logger.debug("用户 {user_id} 执行 guess 命令: {message}")
+        self.logger.debug(f"用户 {user_id} 执行 guess 命令: {message}")
         await self.guess_command.handle(event, message)
 
     @filter.command("sign")
     async def sign(self, event: AstrMessageEvent) -> None:
         """每日签到"""
         user_id = event.get_sender_id()
-        self.logger.debug("用户 {user_id} 执行 sign 命令")
+        self.logger.debug(f"用户 {user_id} 执行 sign 命令")
         await self.sign_command.handle(event)
 
     @filter.command("lottery")
     async def lottery(self, event: AstrMessageEvent) -> None:
         """消耗10积分抽奖"""
         user_id = event.get_sender_id()
-        self.logger.debug("用户 {user_id} 执行 lottery 命令")
+        self.logger.debug(f"用户 {user_id} 执行 lottery 命令")
         await self.lottery_command.handle(event)
 
     @filter.command("shop")
@@ -179,7 +179,7 @@ class Main(star.Star):
         """积分商店"""
         user_id = event.get_sender_id()
         self.logger.debug(
-            "用户 {user_id} 执行 shop 命令: action={action}, item_id={item_id}"
+            f"用户 {user_id} 执行 shop 命令: action={action}, item_id={item_id}"
         )
         await self.shop_command.handle(event, action, item_id)
 
@@ -187,28 +187,28 @@ class Main(star.Star):
     async def use_item(self, event: AstrMessageEvent, item_id: str = "") -> None:
         """使用物品"""
         user_id = event.get_sender_id()
-        self.logger.debug("用户 {user_id} 执行 use 命令: item_id={item_id}")
+        self.logger.debug(f"用户 {user_id} 执行 use 命令: item_id={item_id}")
         await self.use_command.handle(event, item_id)
 
     @filter.command("inventory")
     async def inventory(self, event: AstrMessageEvent) -> None:
         """查看物品栏"""
         user_id = event.get_sender_id()
-        self.logger.debug("用户 {user_id} 执行 inventory 命令")
+        self.logger.debug(f"用户 {user_id} 执行 inventory 命令")
         await self.inventory_command.handle(event)
 
     @filter.command("achievements")
     async def achievements(self, event: AstrMessageEvent) -> None:
         """查看成就"""
         user_id = event.get_sender_id()
-        self.logger.debug("用户 {user_id} 执行 achievements 命令")
+        self.logger.debug(f"用户 {user_id} 执行 achievements 命令")
         await self.achievements_command.handle(event)
 
     @filter.command("profile")
     async def profile(self, event: AstrMessageEvent) -> None:
         """查看个人资料"""
         user_id = event.get_sender_id()
-        self.logger.debug("用户 {user_id} 执行 profile 命令")
+        self.logger.debug(f"用户 {user_id} 执行 profile 命令")
         await self.profile_command.handle(event)
 
     @filter.command("interactive")
@@ -224,7 +224,7 @@ class Main(star.Star):
         """牛牛系统"""
         user_id = event.get_sender_id()
         self.logger.debug(
-            "用户 {user_id} 执行 cow 命令: action={action}, nickname={nickname}"
+            f"用户 {user_id} 执行 cow 命令: action={action}, nickname={nickname}"
         )
         await self.cow_command.handle(event, action, nickname)
 
@@ -232,5 +232,5 @@ class Main(star.Star):
     async def spin(self, event: AstrMessageEvent, message: str = "") -> None:
         """幸运转盘"""
         user_id = event.get_sender_id()
-        self.logger.debug("用户 {user_id} 执行 spin 命令: {message}")
+        self.logger.debug(f"用户 {user_id} 执行 spin 命令: {message}")
         await self.spin_command.handle(event, message.strip())

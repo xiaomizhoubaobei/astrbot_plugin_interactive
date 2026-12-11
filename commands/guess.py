@@ -60,7 +60,7 @@ class GuessCommand:
         user["games_played"] += 1
         await self.user_manager.update_user_data(user_id, platform, user)
 
-        game = self.game_manager.create_guess_game(f"{platform}:{user_id}", 100)
+        self.game_manager.create_guess_game(f"{platform}:{user_id}", 100)
 
         event.set_result(
             MessageEventResult().message(
