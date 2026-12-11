@@ -32,7 +32,7 @@ jobs:
           egress-policy: audit
       # SHA pinning：钉到完整 commit SHA 并注释版本（docs.github.com《Secure use
       # of actions》推荐做法，可变 tag 存在被篡改风险）。
-      - uses: github/issue-labeler@cccca1e16fcb66762200e616fc29b57b940c1cb67
+      - uses: github/issue-labeler@ccca1e16fcb66762200e616fc29b57b940c1cb67
         with:
           configuration-path: .github/issue-labeler.yml
           include-title: 1
