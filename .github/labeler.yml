@@ -1,0 +1,40 @@
+# labeler 配置：官方 actions/labeler v5+ 格式（标签名 → match object 映射）。
+#
+# ⚠️ 注意：不要用网上常见的 `version: 1` + `labels` 数组写法——那是
+# srvaroya/labeler 系的格式，actions/labeler 官方动作解析不了，文件会被静默忽略。
+# 官方格式见 https://github.com/actions/labeler#create-githublabeleryml
+#
+# 标签按职责域划分（对扁平结构仓库按模块目录拆 模块:* 才有意义），
+# 与 issue-labeler 的 类型:* 标签同风格、全中文：
+# 首次启用前，请先在仓库设置里手工创建下列标签，否则应用不存在的标签会失败。
+
+# 插件核心：Main(Star) 类、命令注册薄封装、配置合并入口
+模块:插件:
+  - changed-files:
+      - any-glob-to-any-file: ['main.py']
+
+# 命令模块：11 个 Command 类（guess/sign/lottery/shop/use/inventory/
+# achievements/profile/cow/spin 等）
+模块:命令:
+  - changed-files:
+      - any-glob-to-any-file: ['commands/**']
+
+# 数据层：UserManager（用户档案 KV 持久化）/ GameManager（内存局内状态）
+模块:数据:
+  - changed-files:
+      - any-glob-to-any-file: ['data/**']
+
+# 静态游戏数值：商店商品 / 抽奖池 / 牛牛规则 / 成就条件等常量模块
+模块:配置:
+  - changed-files:
+      - any-glob-to-any-file: ['config/**', '_conf_schema.json', 'metadata.yaml', 'requirements*.txt']
+
+# 文档：README / AGENTS / CLAUDE / CHANGELOG / DEPOSIT / 迭代计划等全部 md
+模块:文档:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md']
+
+# CI/CD 与仓库设置：全部工作流 / labeler 配置 / issue 模板
+模块:CI:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**']

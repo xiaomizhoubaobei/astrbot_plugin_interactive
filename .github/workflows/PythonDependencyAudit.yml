@@ -6,6 +6,8 @@ name: 'Python 依赖审计'
 on:
   pull_request:
     branches: [ "main" ]
+    paths:        # 仅依赖清单变更时才有结果可审计；周定时仍全量兜底
+      - 'requirements*.txt'
   schedule:
     - cron: '0 0 * * 0'
 
@@ -18,7 +20,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13']
+        python-version: ['3.12', '3.13', '3.14', '3.15']  # 移除已 EOL 的 3.9/3.10/3.11
     runs-on: ${{ matrix.os }}
     name: 审计在 ${{ matrix.os }} 上使用 Python ${{ matrix.python-version }}
     permissions:

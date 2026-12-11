@@ -6,6 +6,9 @@ name: 'DevSkim 多环境分析'
 on:
   pull_request:
     branches: [ "main" ]
+    paths:        # 仅源码/依赖清单变更触发，纯文档 PR 不空跑
+      - '**.py'
+      - 'requirements*.txt'
 
 permissions:
   contents: read
@@ -16,7 +19,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python-version: [3.8, 3.9, 3.11, 3.13]
+        python-version: ['3.12', '3.13', '3.14', '3.15']  # 移除已 EOL 的 3.8/3.9/3.11
     runs-on: ${{ matrix.os }}
     name: DevSkim 扫描在 ${{ matrix.os }} 上使用 Python ${{ matrix.python-version }}
     permissions:
