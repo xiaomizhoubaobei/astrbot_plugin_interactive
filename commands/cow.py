@@ -1,12 +1,10 @@
 import random
 from datetime import datetime
-from typing import Any
+
 from astrbot.api.event import AstrMessageEvent, MessageEventResult
 
+from ..config import COW_INTERACTIONS, COW_LEVELS, DEFAULT_COW
 from ..utils.logger_manager import PluginLogger, UserActionLogger
-
-
-from ..config import COW_LEVELS, DEFAULT_COW, COW_INTERACTIONS, COW_NICKNAMES
 
 
 class CowCommand:

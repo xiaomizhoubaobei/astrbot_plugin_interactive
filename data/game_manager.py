@@ -1,6 +1,5 @@
-from datetime import datetime
-from typing import Dict, Optional
 import random
+from datetime import datetime
 
 from ..utils.logger_manager import PluginLogger
 
@@ -9,10 +8,10 @@ class GameManager:
     """游戏状态管理器"""
 
     def __init__(self, logger: PluginLogger):
-        self.games: Dict[str, Dict] = {}  # 存储游戏状态
+        self.games: dict[str, dict] = {}  # 存储游戏状态
         self.logger = logger
 
-    def create_guess_game(self, game_key: str, max_number: int = 100) -> Dict:
+    def create_guess_game(self, game_key: str, max_number: int = 100) -> dict:
         """创建猜数字游戏"""
         game = {
             "target_number": random.randint(1, max_number),
@@ -26,7 +25,7 @@ class GameManager:
         )
         return game
 
-    def get_game(self, game_key: str) -> Optional[Dict]:
+    def get_game(self, game_key: str) -> dict | None:
         """获取游戏状态"""
         return self.games.get(game_key)
 
@@ -48,7 +47,7 @@ class GameManager:
                 attempts=self.games[game_key]["attempts"],
             )
 
-    def calculate_game_score(self, game: Dict) -> tuple[int, int]:
+    def calculate_game_score(self, game: dict) -> tuple[int, int]:
         """计算游戏得分"""
         time_used = int(
             (int(datetime.now().timestamp() * 1000) - game["start_time"]) / 1000
@@ -63,7 +62,7 @@ class GameManager:
         )
         return base_points, time_bonus
 
-    def get_hint_range(self, game: Dict) -> tuple[int, int]:
+    def get_hint_range(self, game: dict) -> tuple[int, int]:
         """获取提示范围"""
         range_val = game["max_number"] // 10
         lower = max(1, game["target_number"] - range_val)

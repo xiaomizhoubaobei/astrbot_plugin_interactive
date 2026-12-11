@@ -1,5 +1,5 @@
-from datetime import datetime, timedelta
-from typing import Dict, Any, Optional
+from datetime import datetime
+from typing import Any
 
 from ..utils.logger_manager import PluginLogger, UserActionLogger
 
@@ -29,7 +29,7 @@ class UserManager:
         now = datetime.now()
         return f"{now.year}-{now.month}-{now.day}"
 
-    async def get_user_data(self, user_id: str, platform: str) -> Dict[str, Any]:
+    async def get_user_data(self, user_id: str, platform: str) -> dict[str, Any]:
         """获取用户数据"""
         key = self._get_user_key(user_id, platform)
         data = await self.star.get_kv_data(key, None)
@@ -64,7 +64,7 @@ class UserManager:
         return data
 
     async def update_user_data(
-        self, user_id: str, platform: str, data: Dict[str, Any]
+        self, user_id: str, platform: str, data: dict[str, Any]
     ) -> None:
         """更新用户数据"""
         key = self._get_user_key(user_id, platform)
@@ -170,7 +170,7 @@ class UserManager:
         return True
 
     async def add_item_to_inventory(
-        self, user_id: str, platform: str, item: Dict[str, Any]
+        self, user_id: str, platform: str, item: dict[str, Any]
     ) -> None:
         """添加物品到物品栏"""
         user = await self.get_user_data(user_id, platform)
@@ -252,7 +252,7 @@ class UserManager:
 
     async def get_inventory_item(
         self, user_id: str, platform: str, item_id: str
-    ) -> Optional[Dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """获取物品栏中的物品"""
         user = await self.get_user_data(user_id, platform)
         for item in user["inventory"]:

@@ -1,10 +1,9 @@
 import random
+
 from astrbot.api.event import AstrMessageEvent, MessageEventResult
 
-from ..utils.logger_manager import PluginLogger, UserActionLogger
-
-
 from ..config import LOTTERY_ITEMS
+from ..utils.logger_manager import PluginLogger, UserActionLogger
 
 
 class LotteryCommand:

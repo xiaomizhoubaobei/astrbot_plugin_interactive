@@ -1,9 +1,7 @@
 from astrbot.api.event import AstrMessageEvent, MessageEventResult
 
-from ..utils.logger_manager import PluginLogger, UserActionLogger
-
-
 from ..config import DEFAULT_SHOP_ITEMS
+from ..utils.logger_manager import PluginLogger, UserActionLogger
 
 
 class ShopCommand:

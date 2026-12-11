@@ -167,7 +167,6 @@ class GuessCommand:
         game: dict,
     ) -> None:
         """游戏胜利"""
-        from ..config import LOTTERY_ITEMS
         from datetime import datetime
 
         base_points, time_bonus = self.game_manager.calculate_game_score(game)

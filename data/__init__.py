@@ -1,5 +1,5 @@
 # 数据管理模块
-from .user_manager import UserManager
 from .game_manager import GameManager
+from .user_manager import UserManager
 
-__all__ = ["UserManager", "GameManager"]
+__all__ = ["GameManager", "UserManager"]

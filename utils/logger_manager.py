@@ -36,7 +36,9 @@ class PluginLogger:
         """记录错误日志"""
         logger.error(f"[{self.plugin_name}] {message}")
 
-    def log_action(self, user_id: str, platform: str, action: str, details: str = "") -> None:
+    def log_action(
+        self, user_id: str, platform: str, action: str, details: str = ""
+    ) -> None:
         """
         记录用户操作日志
 
@@ -46,7 +48,10 @@ class PluginLogger:
             action: 操作类型
             details: 操作详情
         """
-        self.info(f"用户 {user_id}@{platform} 执行操作: {action}" + (f" - {details}" if details else ""))
+        self.info(
+            f"用户 {user_id}@{platform} 执行操作: {action}"
+            + (f" - {details}" if details else "")
+        )
 
 
 class UserActionLogger:
@@ -69,7 +74,9 @@ class UserActionLogger:
         """记录抽奖操作"""
         self.logger.log_action(user_id, platform, "抽奖", f"结果: {result}")
 
-    def log_shop_buy(self, user_id: str, platform: str, item_name: str, price: int) -> None:
+    def log_shop_buy(
+        self, user_id: str, platform: str, item_name: str, price: int
+    ) -> None:
         """记录商店购买操作"""
         self.logger.log_action(user_id, platform, "购买", f"{item_name} ({price} 积分)")
 
@@ -77,10 +84,14 @@ class UserActionLogger:
         """记录游戏开始操作"""
         self.logger.log_action(user_id, platform, "开始游戏", f"类型: {game_type}")
 
-    def log_game_end(self, user_id: str, platform: str, game_type: str, score: int, won: bool) -> None:
+    def log_game_end(
+        self, user_id: str, platform: str, game_type: str, score: int, won: bool
+    ) -> None:
         """记录游戏结束操作"""
         result = "胜利" if won else "失败"
-        self.logger.log_action(user_id, platform, "结束游戏", f"{game_type} - {result} ({score} 分)")
+        self.logger.log_action(
+            user_id, platform, "结束游戏", f"{game_type} - {result} ({score} 分)"
+        )
 
     def log_item_use(self, user_id: str, platform: str, item_name: str) -> None:
         """记录物品使用操作"""
@@ -90,6 +101,8 @@ class UserActionLogger:
         """记录牛牛操作"""
         self.logger.log_action(user_id, platform, "牛牛互动", action)
 
-    def log_generic(self, user_id: str, platform: str, action: str, details: str = "") -> None:
+    def log_generic(
+        self, user_id: str, platform: str, action: str, details: str = ""
+    ) -> None:
         """记录通用操作"""
         self.logger.log_action(user_id, platform, action, details)

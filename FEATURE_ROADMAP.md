@@ -2,10 +2,10 @@
 
 ## 📋 项目概述
 
-**项目名称**: astrbot_plugin_interactive  
-**当前版本**: v0.0.2  
-**作者**: 祁筱欣  
-**仓库**: https://github.com/xiaomizhoubaobei/astrbot_plugin_interactive  
+**项目名称**: astrbot_plugin_interactive
+**当前版本**: v0.0.2
+**作者**: 祁筱欣
+**仓库**: https://github.com/xiaomizhoubaobei/astrbot_plugin_interactive
 
 **项目定位**: 一个功能丰富的互动游戏插件，为 AstrBot 平台用户提供多样化的娱乐互动体验，包括小游戏、养成系统、成就系统等。
 
@@ -81,6 +81,6 @@
 
 ---
 
-**文档版本**: v1.0  
-**最后更新**: 2026-02-22  
+**文档版本**: v1.0
+**最后更新**: 2026-02-22
 **维护者**: 祁筱欣

@@ -1,9 +1,7 @@
 from astrbot.api.event import AstrMessageEvent, MessageEventResult
 
-from ..utils.logger_manager import PluginLogger, UserActionLogger
-
-
 from ..config import ACHIEVEMENTS
+from ..utils.logger_manager import PluginLogger, UserActionLogger
 
 
 class AchievementManager:
@@ -36,7 +34,7 @@ class AchievementManager:
         if unlocked:
             await self.user_manager.update_user_data(user_id, platform, user_data)
             event.set_result(
-                MessageEventResult().message(f"🎉 解锁成就！\n" + "\n".join(unlocked))
+                MessageEventResult().message("🎉 解锁成就！\n" + "\n".join(unlocked))
             )
 
     def _check_condition(self, achievement: dict, user_data: dict) -> bool:
