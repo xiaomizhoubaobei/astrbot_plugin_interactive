@@ -102,11 +102,15 @@ $:
                       KEY="${DASHSCOPE_API_KEY}"
                       printf '{\n  "service_name": "openviking-server",\n  "storage": {\n    "workspace": "/root/.openviking/data",\n    "vectordb": { "name": "context", "backend": "local" },\n    "agfs": { "backend": "local" }\n  },\n  "embedding": {\n    "dense": {\n      "provider": "dashscope",\n      "model": "qwen3.7-text-embedding",\n      "api_key": "%s",\n      "dimension": 1024,\n      "input": "text"\n    }\n  },\n  "vlm": {\n    "provider": "dashscope",\n    "model": "qwen-plus",\n    "api_key": "%s"\n  }\n}\n' "${KEY}" "${KEY}" > /root/.openviking/ov.conf
                       chmod 600 /root/.openviking/ov.conf
-                      if tccli cos download --bucket openviking-snapshots-1329111128 --region ap-guangzhou \
-                          --cos_key ${CNB_REPO_NAME}/agfs.tar.gz --local_path /tmp/agfs.tar.gz >/dev/null 2>&1; then
+                      # 注意：tccli cos download 失败（如 NoSuchResource）时退出码仍为 0，
+                      # 不能以退出码判断成败，必须以本地文件是否存在为准。
+                      tccli cos download --bucket openviking-snapshots-1329111128 --region ap-guangzhou \
+                          --cos_key ${CNB_REPO_NAME}/agfs.tar.gz --local_path /tmp/agfs.tar.gz >/dev/null 2>&1 || true
+                      if [ -s /tmp/agfs.tar.gz ]; then
                         tar xzf /tmp/agfs.tar.gz -C /root/.openviking/data/
                         echo "已恢复上次流水线记忆产物"
                       else
+                        rm -f /tmp/agfs.tar.gz
                         echo "无历史快照，跳过恢复（首次流水线）"
                       fi
                       nohup openviking-server --host 127.0.0.1 --port 1933 \
