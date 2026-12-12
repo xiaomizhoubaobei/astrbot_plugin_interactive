@@ -1,10 +1,8 @@
 """抽奖命令测试：免费券优先、积分消耗、幸运护符概率加成、各档奖励。"""
 
 import pytest
-
-from astrbot_plugin_interactive.commands.lottery import LotteryCommand
 from astrbot_plugin_interactive.commands.achievements import AchievementManager
-
+from astrbot_plugin_interactive.commands.lottery import LotteryCommand
 from astrbot_plugin_interactive.data.user_manager import UserManager
 from astrbot_plugin_interactive.utils.logger_manager import PluginLogger
 
@@ -22,7 +20,9 @@ def lottery(fake_star):
 
 
 class TestFreeTicket:
-    async def test_free_ticket_consumed_first(self, lottery, fake_event, fresh_user, monkeypatch):
+    async def test_free_ticket_consumed_first(
+        self, lottery, fake_event, fresh_user, monkeypatch
+    ):
         """有免费券时优先消耗券、不扣积分。"""
         fresh_user["free_lottery_count"] = 1
         monkeypatch.setattr(
@@ -34,7 +34,9 @@ class TestFreeTicket:
         assert user["points"] == 100
         assert "(使用免费券)" in fake_event.message
 
-    async def test_paid_spin_costs_10_points(self, lottery, fake_event, fresh_user, monkeypatch):
+    async def test_paid_spin_costs_10_points(
+        self, lottery, fake_event, fresh_user, monkeypatch
+    ):
         monkeypatch.setattr(
             "astrbot_plugin_interactive.commands.lottery.random.random", lambda: 0.9
         )  # 固定 N 档，无额外奖励
@@ -67,7 +69,9 @@ class TestCharmEffect:
         # rand 0.01 < SSR 阈值 5%*1.2=6% → SSR 档 +100 积分
         assert user["points"] == 190  # 消耗10 后 +90，SSR 档 +100 积分
 
-    async def test_no_charm_standard_thresholds(self, lottery, fake_event, fresh_user, monkeypatch):
+    async def test_no_charm_standard_thresholds(
+        self, lottery, fake_event, fresh_user, monkeypatch
+    ):
         """无护符：rand 落 SR 档（5%~15%）。"""
         monkeypatch.setattr(
             "astrbot_plugin_interactive.commands.lottery.random.random", lambda: 0.10
@@ -82,14 +86,22 @@ class TestTierRewards:
     @pytest.mark.parametrize(
         "rand, tier_index, pts_delta, extra",
         [
-            (0.01, 0, 100, True),   # SSR：+100 积分 + 100 奖励
+            (0.01, 0, 100, True),  # SSR：+100 积分 + 100 奖励
             (0.10, 1, 30, False),  # SR：+30 奖励
             (0.30, 2, 10, False),  # R：+10 奖励
-            (0.90, 3, 0, False),   # N：无奖励
+            (0.90, 3, 0, False),  # N：无奖励
         ],
     )
     async def test_tier_rewards(
-        self, lottery, fake_event, fresh_user, monkeypatch, rand, tier_index, pts_delta, extra
+        self,
+        lottery,
+        fake_event,
+        fresh_user,
+        monkeypatch,
+        rand,
+        tier_index,
+        pts_delta,
+        extra,
     ):
         monkeypatch.setattr(
             "astrbot_plugin_interactive.commands.lottery.random.random", lambda: rand

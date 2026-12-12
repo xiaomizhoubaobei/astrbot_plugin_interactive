@@ -1,10 +1,8 @@
 """商店命令测试：列表/购买（可存储与即时生效）/积分不足/无效操作。"""
 
 import pytest
-
-from astrbot_plugin_interactive.commands.shop import ShopCommand
 from astrbot_plugin_interactive.commands.achievements import AchievementManager
-
+from astrbot_plugin_interactive.commands.shop import ShopCommand
 from astrbot_plugin_interactive.data.user_manager import UserManager
 from astrbot_plugin_interactive.utils.logger_manager import PluginLogger
 
@@ -32,14 +30,18 @@ class TestShopList:
 
 
 class TestBuy:
-    async def test_buy_storable_item_adds_to_inventory(self, shop, fake_event, fresh_user):
+    async def test_buy_storable_item_adds_to_inventory(
+        self, shop, fake_event, fresh_user
+    ):
         fresh_user["points"] = 200
         await shop.handle(fake_event, action="buy", item_id="exp_card")
         user = await shop.user_manager.get_user_data("user1", "qq")
         assert any(i["id"] == "exp_card" for i in user["inventory"])
         assert "物品栏" in fake_event.message
 
-    async def test_buy_effect_item_applies_immediately(self, shop, fake_event, fresh_user):
+    async def test_buy_effect_item_applies_immediately(
+        self, shop, fake_event, fresh_user
+    ):
         """双倍卡即时生效：has_double_card 置位。"""
         await shop.handle(fake_event, action="buy", item_id="double_card")
         user = await shop.user_manager.get_user_data("user1", "qq")
@@ -88,7 +90,9 @@ class TestShopGuardAndEffects:
         await shop.handle(fake_event)
         assert "shop list" in fake_event.message
 
-    async def test_buy_lottery_ticket_grants_free_ticket(self, shop, fake_event, fresh_user):
+    async def test_buy_lottery_ticket_grants_free_ticket(
+        self, shop, fake_event, fresh_user
+    ):
         await shop.handle(fake_event, action="buy", item_id="lottery_ticket")
         user = await shop.user_manager.get_user_data("user1", "qq")
         assert user["free_lottery_count"] == 1

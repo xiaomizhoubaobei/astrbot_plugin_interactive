@@ -1,7 +1,6 @@
 """inventory / profile / help 命令测试：物品栏渲染、资料汇总、帮助文本。"""
 
 import pytest
-
 from astrbot_plugin_interactive.commands.help import HelpCommand
 from astrbot_plugin_interactive.commands.inventory import InventoryCommand
 from astrbot_plugin_interactive.commands.profile import ProfileCommand
@@ -24,7 +23,9 @@ class TestInventory:
         await inventory.handle(fake_event)
         assert "物品栏空空如也" in fake_event.message
 
-    async def test_lists_items_with_description(self, inventory, fake_event, fresh_user):
+    async def test_lists_items_with_description(
+        self, inventory, fake_event, fresh_user
+    ):
         fresh_user["inventory"] = [
             {
                 "id": "coffee",
@@ -70,7 +71,9 @@ class TestProfile:
         assert "幸运符: 1 个" in msg
         assert "提神咖啡 x1" in msg
 
-    async def test_profile_defaults_for_missing_spin_fields(self, profile, fake_event, fresh_user):
+    async def test_profile_defaults_for_missing_spin_fields(
+        self, profile, fake_event, fresh_user
+    ):
         """用户档案缺 spin 子字段时资料命令用 .get 兜底不崩。"""
         fresh_user.pop("total_spins", None)
         fresh_user.pop("free_spin_count", None)

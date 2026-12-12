@@ -1,11 +1,9 @@
 """猜数字命令测试：开局/猜测/提示/放弃/计分/经验卡。"""
 
 import pytest
-
+from astrbot_plugin_interactive.commands.achievements import AchievementManager
 from astrbot_plugin_interactive.commands.guess import GuessCommand
 from astrbot_plugin_interactive.data.game_manager import GameManager
-from astrbot_plugin_interactive.commands.achievements import AchievementManager
-
 from astrbot_plugin_interactive.data.user_manager import UserManager
 from astrbot_plugin_interactive.utils.logger_manager import PluginLogger
 
@@ -116,9 +114,7 @@ class TestExpCardBonus:
     async def test_exp_card_adds_20_percent(self, guess, fake_event, fresh_user):
         """持有经验卡时猜中额外 +20%。"""
         fresh_user["points"] = 100
-        fresh_user["inventory"].append(
-            {"id": "exp_card", "name": "经验卡", "count": 1}
-        )
+        fresh_user["inventory"].append({"id": "exp_card", "name": "经验卡", "count": 1})
         game = guess.game_manager.create_guess_game("qq:user1", 100)
         game["target_number"] = 42
         await guess.handle(fake_event, "42")

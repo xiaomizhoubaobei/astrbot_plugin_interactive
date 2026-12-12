@@ -1,7 +1,6 @@
 """main.py 命令注册层测试：薄封装方法应转发调用并回包，不写业务逻辑。"""
 
 import pytest
-
 from astrbot_plugin_interactive.main import Main
 
 

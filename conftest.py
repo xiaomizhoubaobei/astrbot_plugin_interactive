@@ -13,9 +13,8 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-from astrbot.core.message.components import Plain
-
 import pytest
+from astrbot.core.message.components import Plain
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
@@ -83,7 +82,7 @@ class FakeStar:
 
     async def send_message(self, event, text):
         """动画 no-op；源码直接 await 返回值，必须可 await。"""
-        return None
+        return
 
     @property
     def context(self):

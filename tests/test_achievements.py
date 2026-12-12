@@ -1,8 +1,10 @@
 """成就系统测试：各成就判定条件、转盘成就（历史记录）、重复解锁去重。"""
 
 import pytest
-
-from astrbot_plugin_interactive.commands.achievements import AchievementManager, AchievementsCommand
+from astrbot_plugin_interactive.commands.achievements import (
+    AchievementManager,
+    AchievementsCommand,
+)
 from astrbot_plugin_interactive.data.user_manager import UserManager
 from astrbot_plugin_interactive.utils.logger_manager import PluginLogger
 
@@ -58,19 +60,22 @@ class TestConditionChecks:
 
     async def test_lucky_star_requires_tier1(self, am, fake_event, fresh_user):
         fresh_user["spin"] = {
-            "history": [{"date": "2026-12-12", "tier": 3}, {"date": "2026-12-11", "tier": 2}]
+            "history": [
+                {"date": "2026-12-12", "tier": 3},
+                {"date": "2026-12-11", "tier": 2},
+            ]
         }
         await am.check("user1", "qq", fresh_user, fake_event)
         assert "lucky_star" not in fresh_user["achievements"]
-        fresh_user["spin"] = {
-            "history": [{"date": "2026-12-12", "tier": 1}]
-        }
+        fresh_user["spin"] = {"history": [{"date": "2026-12-12", "tier": 1}]}
         await am.check("user1", "qq", fresh_user, fake_event)
         assert "lucky_star" in fresh_user["achievements"]
 
 
 class TestSpinMaster:
-    async def test_spin_master_needs_7_consecutive_days(self, am, fake_event, fresh_user):
+    async def test_spin_master_needs_7_consecutive_days(
+        self, am, fake_event, fresh_user
+    ):
         """最近 7 天（含今天）都有转盘记录才解锁。"""
         from datetime import datetime, timedelta
 
