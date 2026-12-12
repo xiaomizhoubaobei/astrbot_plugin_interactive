@@ -25,9 +25,22 @@
       - any-glob-to-any-file: ['data/**']
 
 # 静态游戏数值：商店商品 / 抽奖池 / 牛牛规则 / 成就条件等常量模块
+# 与元数据分开打标：数值改坏只影响玩法平衡，元数据改坏影响后台
+# 可编辑性与版本识别，评审权重不同。
 模块:配置:
   - changed-files:
-      - any-glob-to-any-file: ['config/**', '_conf_schema.json', 'metadata.yaml', 'requirements*.txt']
+      - any-glob-to-any-file: ['config/**', 'requirements*.txt']
+
+# 插件元数据：AstrBot 后台配置声明（_conf_schema.json）与
+# 版本 / 作者声明（metadata.yaml）。
+模块:元数据:
+  - changed-files:
+      - any-glob-to-any-file: ['_conf_schema.json', 'metadata.yaml']
+
+# 工具：日志等横切模块（utils/）——此前缺规则，改动不打 模块:* 标签
+模块:工具:
+  - changed-files:
+      - any-glob-to-any-file: ['utils/**']
 
 # 文档：README / AGENTS / CLAUDE / CHANGELOG / DEPOSIT / 迭代计划等全部 md
 模块:文档:
