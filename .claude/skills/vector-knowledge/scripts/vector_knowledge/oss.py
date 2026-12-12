@@ -10,7 +10,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from .errors import IngestError, OssHttpError
@@ -99,7 +99,7 @@ def sign_v4(
 
 def _now_timestamp() -> str:
     """返回 OSS V4 所需的 UTC 时间戳."""
-    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
 def _http_request(

@@ -57,8 +57,7 @@ def parse_repo_from_remote(url: str) -> str | None:
     else:
         path = urllib.parse.urlparse(value).path
     path = path.strip().strip("/")
-    if path.endswith(".git"):
-        path = path[:-4]
+    path = path.removesuffix(".git")
     return normalize_repo(path)
 
 
