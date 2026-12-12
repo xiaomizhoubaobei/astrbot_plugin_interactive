@@ -20,21 +20,29 @@ class PluginLogger:
         self.plugin_name = plugin_name
         self.enable_debug = enable_debug
 
-    def info(self, message: str) -> None:
-        """记录信息日志"""
-        logger.info(f"[{self.plugin_name}] {message}")
+    def _format(self, message: str, **kwargs) -> str:
+        """把 key=value 附加字段拼进消息行，保持源码调用风格。"""
+        if kwargs:
+            message += " " + " ".join(
+                f"{k}={v!r}" for k, v in kwargs.items() if v is not None
+            )
+        return f"[{self.plugin_name}] {message}"
 
-    def debug(self, message: str) -> None:
-        """记录调试日志"""
-        logger.debug(f"[{self.plugin_name}] {message}")
+    def info(self, message: str, **kwargs) -> None:
+        """记录信息日志；附加字段以 key=value 形式拼入消息。"""
+        logger.info(self._format(message, **kwargs))
 
-    def warning(self, message: str) -> None:
-        """记录警告日志"""
-        logger.warning(f"[{self.plugin_name}] {message}")
+    def debug(self, message: str, **kwargs) -> None:
+        """记录调试日志；附加字段以 key=value 形式拼入消息。"""
+        logger.debug(self._format(message, **kwargs))
 
-    def error(self, message: str) -> None:
-        """记录错误日志"""
-        logger.error(f"[{self.plugin_name}] {message}")
+    def warning(self, message: str, **kwargs) -> None:
+        """记录警告日志；附加字段以 key=value 形式拼入消息。"""
+        logger.warning(self._format(message, **kwargs))
+
+    def error(self, message: str, **kwargs) -> None:
+        """记录错误日志；附加字段以 key=value 形式拼入消息。"""
+        logger.error(self._format(message, **kwargs))
 
     def log_action(
         self, user_id: str, platform: str, action: str, details: str = ""
@@ -106,3 +114,22 @@ class UserActionLogger:
     ) -> None:
         """记录通用操作"""
         self.logger.log_action(user_id, platform, action, details)
+
+    def log_transaction(
+        self,
+        user_id: str,
+        platform: str,
+        txn_type: str,
+        amount: int,
+        balance: int,
+        reason: str = "",
+    ) -> None:
+        """记录积分变动（earn/spend）"""
+        action = "积分收入" if txn_type == "earn" else "积分支出"
+        self.logger.log_action(
+            user_id,
+            platform,
+            action,
+            f"{txn_type} {amount} -> 余额 {balance}"
+            + (f"（{reason}）" if reason else ""),
+        )
