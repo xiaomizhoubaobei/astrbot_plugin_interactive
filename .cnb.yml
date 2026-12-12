@@ -156,6 +156,54 @@ $:
                   echo "记忆快照已同步到COS"
 
 main:
+      # PR 门禁：CNB 是主仓，PR 分支不触发 push 镜像同步，门禁在 CNB 侧跑
+      # （参照 astrbot_plugin_emojis 仓库 .cnb.yml 的 PR 门禁段）。
+      # tests/ / requirements-dev.txt / codecov.yml 已随单测基建 PR 落地，
+      # 单测与覆盖率门禁可在此基础上续上（宿主安装 + 代码规范检查两段先跑通）。
+      pull_request:
+        - docker:
+            image: docker.cnb.cool/xmzzuzhi/cnb-docker/python:0.0.1
+            volumes:
+              - /root/.cache/pip:copy-on-write
+          runner:
+            cpus: 4
+          stages:
+            - name: 安装 AstrBot 宿主与依赖
+              # ifModify 按 PR 变更文件过滤：纯文档 PR 跳过宿主安装，
+              # 纯文档改动不空跑流水线。
+              ifModify:
+                - '**.py'
+                - 'requirements*.txt'
+                - '_conf_schema.json'
+                - '.pre-commit-config.yaml'
+              # 整段放在同一个 script 块里：CNB 会把 script 数组用 && 拼接，
+              # 多行 for 循环与后续命令拼在一起会产生 "&& unexpected" 语法错误。
+              script:
+                    - |
+                      set -e
+                      pip install --upgrade pip
+                      for i in 1 2 3; do
+                        git clone --depth 1 https://github.com/AstrBotDevs/AstrBot.git /tmp/AstrBot && break
+                        echo "第 $i 次克隆失败，10 秒后重试"
+                        rm -rf /tmp/AstrBot
+                        sleep 10
+                      done
+                      test -d /tmp/AstrBot/astrbot || { echo "❌ AstrBot 源码拉取失败"; exit 1; }
+                      pip install -e /tmp/AstrBot
+                      # requirements.txt 当前为空（插件无第三方依赖），保留
+                      # install 以便后续补依赖时门禁自动生效。
+                      pip install -r requirements.txt
+            - name: 代码规范检查
+              # 与「安装宿主」同口径 ifModify：跳过它时宿主不在，
+              # 下游 stage 独立判断必须各自把守（stage 跳过不中断链条）。
+              ifModify:
+                - '**.py'
+                - 'requirements*.txt'
+                - '_conf_schema.json'
+                - '.pre-commit-config.yaml'
+              script:
+                    - pip install pre-commit
+                    - pre-commit run --all-files
       push:
         - services:
             - docker
