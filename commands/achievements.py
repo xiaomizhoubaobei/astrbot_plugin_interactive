@@ -95,6 +95,7 @@ class AchievementsCommand:
 
     def __init__(self, user_manager, logger: PluginLogger):
         self.user_manager = user_manager
+        self.logger = logger
 
     async def handle(self, event: AstrMessageEvent) -> None:
         """处理查看成就命令"""
