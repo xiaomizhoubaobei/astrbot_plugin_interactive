@@ -23,8 +23,8 @@ class PluginLogger:
     def _format(self, message: str, **kwargs) -> str:
         """把 key=value 附加字段拼进消息行，保持源码调用风格。"""
         if kwargs:
-            message += (
-                " " + " ".join(f"{k}={v!r}" for k, v in kwargs.items() if v is not None)
+            message += " " + " ".join(
+                f"{k}={v!r}" for k, v in kwargs.items() if v is not None
             )
         return f"[{self.plugin_name}] {message}"
 
@@ -127,6 +127,9 @@ class UserActionLogger:
         """记录积分变动（earn/spend）"""
         action = "积分收入" if txn_type == "earn" else "积分支出"
         self.logger.log_action(
-            user_id, platform, action, f"{txn_type} {amount} -> 余额 {balance}"
-            + (f"（{reason}）" if reason else "")
+            user_id,
+            platform,
+            action,
+            f"{txn_type} {amount} -> 余额 {balance}"
+            + (f"（{reason}）" if reason else ""),
         )

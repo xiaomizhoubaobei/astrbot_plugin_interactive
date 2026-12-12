@@ -3,10 +3,8 @@
 from datetime import datetime, timedelta
 
 import pytest
-
-from astrbot_plugin_interactive.commands.sign import SignCommand
 from astrbot_plugin_interactive.commands.achievements import AchievementManager
-
+from astrbot_plugin_interactive.commands.sign import SignCommand
 from astrbot_plugin_interactive.data.user_manager import UserManager
 from astrbot_plugin_interactive.utils.logger_manager import PluginLogger
 

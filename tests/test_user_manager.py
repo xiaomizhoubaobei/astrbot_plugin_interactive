@@ -1,7 +1,6 @@
 """UserManager 数据层测试：KV 持久化、积分增减、限频与物品栏。"""
 
 import pytest
-
 from astrbot_plugin_interactive.data.user_manager import UserManager
 
 
@@ -18,7 +17,7 @@ class TestUserInit:
         assert user["free_spin_count"] == 1
         assert user["hint_tokens"] == 0
         assert user["inventory"] == []
-        assert f"qq:user1" in fake_star.kv
+        assert "qq:user1" in fake_star.kv
 
     async def test_existing_user_returned(self, um, fake_star):
         """已存在用户直接返回存储数据，不再初始化。"""
@@ -109,14 +108,24 @@ class TestCommandLimits:
 
 class TestInventory:
     async def test_add_new_item(self, um):
-        item = {"id": "exp_card", "name": "经验卡", "description": "猜数字+20%", "price": 30}
+        item = {
+            "id": "exp_card",
+            "name": "经验卡",
+            "description": "猜数字+20%",
+            "price": 30,
+        }
         await um.add_item_to_inventory("user1", "qq", item)
         user = await um.get_user_data("user1", "qq")
         assert user["inventory"][0]["id"] == "exp_card"
         assert user["inventory"][0]["count"] == 1
 
     async def test_add_existing_item_increments(self, um):
-        item = {"id": "exp_card", "name": "经验卡", "description": "猜数字+20%", "price": 30}
+        item = {
+            "id": "exp_card",
+            "name": "经验卡",
+            "description": "猜数字+20%",
+            "price": 30,
+        }
         await um.add_item_to_inventory("user1", "qq", item)
         await um.add_item_to_inventory("user1", "qq", item)
         user = await um.get_user_data("user1", "qq")

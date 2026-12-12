@@ -1,10 +1,8 @@
 """转盘命令测试：免费次数优先、付费消耗、概率分层、奖品信息。"""
 
 import pytest
-
-from astrbot_plugin_interactive.commands.spin import SpinCommand
 from astrbot_plugin_interactive.commands.achievements import AchievementManager
-
+from astrbot_plugin_interactive.commands.spin import SpinCommand
 from astrbot_plugin_interactive.data.user_manager import UserManager
 from astrbot_plugin_interactive.utils.logger_manager import PluginLogger
 
@@ -22,7 +20,9 @@ def spin(fake_star):
 
 
 class TestSpinCost:
-    async def test_free_spin_consumes_quota(self, spin, fake_event, fresh_user, monkeypatch):
+    async def test_free_spin_consumes_quota(
+        self, spin, fake_event, fresh_user, monkeypatch
+    ):
         """默认走免费次数并扣减。"""
         assert fresh_user["free_spin_count"] == 1
         import astrbot_plugin_interactive.commands.spin as spin_mod
@@ -44,7 +44,9 @@ class TestSpinCost:
         assert user["points"] == 50  # 100 - 50
         assert user["total_spent"] == 50
 
-    async def test_explicit_pay_ignores_free_quota(self, spin, fake_event, fresh_user, monkeypatch):
+    async def test_explicit_pay_ignores_free_quota(
+        self, spin, fake_event, fresh_user, monkeypatch
+    ):
         """spin pay 即使还有免费次数也扣费。"""
         import astrbot_plugin_interactive.commands.spin as spin_mod
 
@@ -126,7 +128,9 @@ class TestSpinSubcommands:
         assert "幸运转盘帮助" in fake_event.message
         assert "spin pay" in fake_event.message
 
-    async def test_paid_spin_hits_top_prize(self, spin, fake_event, fresh_user, monkeypatch):
+    async def test_paid_spin_hits_top_prize(
+        self, spin, fake_event, fresh_user, monkeypatch
+    ):
         """付费转到特等奖：消息走'恭喜'正分支，积分 +500 - 50。"""
         fresh_user["free_spin_count"] = 0
         from config import ACHIEVEMENTS
