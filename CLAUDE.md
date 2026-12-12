@@ -63,6 +63,8 @@ git log --show-signature   # 确认签名落在个人密钥上
 
 **每次任务收尾时，自动判断本轮是否产出「跨会话仍成立」的记忆，需要则写入记忆库**（AGENTS.md §9.2 的收尾启发式；本地环境即 OpenViking 记忆库，经 `mcp__openviking__write`/`search` 读写）：
 
+> **记忆库唯一通道为 OpenViking**（`mcp__openviking__write` 写入、`search`/`read` 检索），**禁止**将记忆写入本地 memory 文件（如 `/root/.claude/projects/*/memory/` 下的任何路径）——那边无人读取，写了等于丢失。
+
 - **要存**：跨会话成立的踩坑结论、调试路径。平台约定、用户长期偏好、可复用手法。
 - **不存**：逐次流水、命令日志、本次 PR 上下文、只在本仓库成立的临时信息（放 `meta_data`）。
 - **已有归属不重复**：AGENTS.md / git 提交 / `.cnb.yml` 已记录的内容/skills 的仓库文档已覆盖的，不进记忆库。
