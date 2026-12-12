@@ -54,9 +54,8 @@ def _validate_chunks(chunks: Sequence[Chunk]) -> None:
                 f"主键长度 {len(chunk.key)} 超出 1~"
                 f"{vectors.MAX_VECTOR_KEY_LENGTH} 字符: {chunk.key[:80]}"
             )
-        if chunk.key in seen:
-            if chunk.key not in duplicates:
-                duplicates.append(chunk.key)
+        if chunk.key in seen and chunk.key not in duplicates:
+            duplicates.append(chunk.key)
         seen.add(chunk.key)
 
         size = _metadata_size(chunk)

@@ -43,15 +43,9 @@ def build_canonical_request(
             (name.lower(), value) for name, value in headers.items()
         )
     )
-    return "\n".join(
-        [
-            method,
-            canonical_uri,
-            canonical_query,
-            canonical_headers,
-            "",
-            payload_marker,
-        ]
+    return (
+        f"{method}\n{canonical_uri}\n{canonical_query}\n"
+        f"{canonical_headers}\n\n{payload_marker}"
     )
 
 
