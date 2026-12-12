@@ -3,6 +3,8 @@ name: '安全扫描'
 on:
   push:
     branches: [ "main" ]
+    paths:        # 与 pull_request 侧一致：仅 Python 源码变更触发，纯文档推送不空跑
+      - '**.py'
   pull_request:
     branches: [ "main" ]
     paths:        # 仅 Python 源码变更触发；文档/配置变更不再空跑（周定时全量兜底）
