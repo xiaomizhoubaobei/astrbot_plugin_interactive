@@ -68,7 +68,8 @@ class TestGuessFlow:
         assert "接近了" in fake_event.message
 
     async def test_invalid_number_rejected(self, guess, fake_event, fresh_user):
-        game = guess.game_manager.create_guess_game("qq:user1", 100)
+        # 只需开局存在游戏局；目标数随机即可，不读取
+        guess.game_manager.create_guess_game("qq:user1", 100)
         await guess.handle(fake_event, "abc")
         assert "请输入有效的数字" in fake_event.message
         await guess.handle(fake_event, "101")
