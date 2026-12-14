@@ -154,5 +154,5 @@
 
 - 查看 [Issues](https://github.com/xiaomizhoubaobei/astrbot_plugin_interactive/issues) 页面是否已有类似问题
 - 提交新的 Issue 以报告 Bug 或请求新功能
-- 通过邮件反馈请按 [Issue 邮件格式](./docs/issue_mail_format.md) 书写，格式不符会被驳回
+- 通过邮件反馈请按 [Issue 邮件格式](./docs/issue_mail_format.md) 书写
 - 参考相关文档获取更多信息
