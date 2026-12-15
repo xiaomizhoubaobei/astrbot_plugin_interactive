@@ -181,6 +181,8 @@ $:
                 fi
                 # 用 python 解 zip（镜像内未必有 unzip 命令）
                 python3 -c "import zipfile; zipfile.ZipFile('/tmp/mp-sdk.zip').extractall('/tmp/mp-sdk')"
+                # SDK 依赖：镜像自带 requests/six，缺 loguru（5 个文件用其打日志）
+                pip install -q loguru six requests
                 python3 /tmp/mp-sdk/report_issue_to_lts.py
 
     issue.update.assignee_change: *report-issue-to-lts
