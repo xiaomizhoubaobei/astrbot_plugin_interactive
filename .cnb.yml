@@ -159,12 +159,17 @@ $:
   # SDK zip 放腾讯云 COS（cnb-1329111128，CNB runner 同云内网下载），
   # 各 astrbot 仓库零 vendored 文件；zip 更新重传 COS 即全仓库生效。
     issue.close: &report-issue-to-lts
-    - stages:
+    - docker:
+        image: docker.cnb.cool/xmzzuzhi/cnb-docker/python:0.0.1
+      imports:
+        - https://cnb.cool/XMZZUZHI/key/-/blob/main/Claude.yml
+      stages:
         - name: issue事件上报LTS
           script:
               - |
                 set -e
-                # tccli 读 TENCENTCLOUD_ 前缀凭证（与上文恢复 stage 同口径）
+                # tccli 读 TENCENTCLOUD_ 前缀凭证（与上文恢复 stage 同口径）；
+                # 密钥库 Claude.yml 已导入，TENCENT_SECRET_ID/KEY 随之注入
                 export TENCENTCLOUD_SECRET_ID="${TENCENT_SECRET_ID}" TENCENTCLOUD_SECRET_KEY="${TENCENT_SECRET_KEY}"
                 # 注意：tccli cos download 失败（如 NoSuchResource）时退出码仍为 0，
                 # 不能以退出码判断成败，必须以本地文件是否存在为准。
@@ -174,7 +179,8 @@ $:
                   echo "❌ SDK zip 下载失败，中止上报"
                   exit 1
                 fi
-                unzip -o -q /tmp/mp-sdk.zip -d /tmp/mp-sdk
+                # 用 python 解 zip（镜像内未必有 unzip 命令）
+                python3 -c "import zipfile; zipfile.ZipFile('/tmp/mp-sdk.zip').extractall('/tmp/mp-sdk')"
                 python3 /tmp/mp-sdk/report_issue_to_lts.py
 
     issue.update.assignee_change: *report-issue-to-lts
