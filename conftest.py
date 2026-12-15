@@ -1,9 +1,11 @@
-"""pytest 共享夹具：伪造 event/star，驱动各 Command 与 Manager。
+"""pytest 共享夹具：单测基建。
 
-设计要点：
-- 真实 AstrBot 已由门禁 ``pip install -e AstrBot`` 装入，插件代码
-  ``from astrbot.api.event import ...`` 可直接导入，无需 mock。
-- star 用内存 dict 模拟 get_kv_data/put_kv_data，数据层行为完全真实；
+设计要点（2026-12 起改为真实 AstrBot 单测，废弃打桩）：
+- CNB 开发容器会把上游 AstrBot 的 ``astrbot/`` 包复制到仓库根，
+  pytest 直接跑真实 AstrBot（真实 Star/Event/AstrMessageEvent 等
+  API 对象可用），不再依赖 ``pip install -e AstrBot`` 预装。
+- 本地无 AstrBot 时仍可用 FakeEvent/FakeStar 驱动真实业务代码：
+  star 用内存 dict 模拟 get_kv_data/put_kv_data，数据层行为完全真实；
   仅 star.context.send_message（抽奖/转盘动画）用 no-op 替代。
 """
 
@@ -14,6 +16,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+
 from astrbot.core.message.components import Plain
 
 ROOT = Path(__file__).resolve().parent
