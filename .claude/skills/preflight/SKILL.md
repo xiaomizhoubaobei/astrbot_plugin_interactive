@@ -31,21 +31,24 @@ done
 
 committer 必须是账号已验证邮箱；重签后 SHA 全变，推送时两端都要 `--force-with-lease`。
 
-## 2. 移开上游副本并跑测试 / 检查（同一 shell）
+## 2. 跑测试 / 检查（同一 shell）
 
-CNB 开发容器会把上游 AstrBot 的 `astrbot/` 包复制到仓库根，导致 pytest 绕过 `tests/conftest.py` 的桩、mypy 扫到数百个无关错误、isort 改变 import 分组。**测试与 lint 必须在副本移开后执行，结束再复原**：
+单测策略（2026-12 起）：**真实 AstrBot 单测**——CNB 开发容器会把上游 AstrBot 的
+`astrbot/` 包复制到仓库根，pytest 直接跑真实 AstrBot（真实 Star/Event API 对象），
+**不再依赖 `pip install -e AstrBot` 预装**；conftest 的桩被真实包绕过属预期行为。
+只有两个命令仍会把仓库根的 `AstrBot/` 大副本拖进扫描范围（mypy / isort），
+**只移开 `AstrBot/`，`astrbot/` 必须留在原地供 pytest 使用**：
 
 ```bash
 set -e
 PYTHON="${PYTHON:-/opt/conda/bin/python3}"   # 选已装依赖的解释器
 MOVED=()
-for d in astrbot AstrBot; do
+for d in AstrBot; do
   if [ -d "$d" ]; then
     mv "$d" "/tmp/${d}.preflight-aside"
     MOVED+=("$d")
   fi
 done
-# 两个目录可能同时存在：逐个复原，不能只记最后一个。
 restore() {
   for d in "${MOVED[@]}"; do
     if [ -e "/tmp/${d}.preflight-aside" ]; then
@@ -62,7 +65,7 @@ trap restore EXIT
 ```
 
 - 依赖缺失时先 `"$PYTHON" -m pip install -r requirements-dev.txt pre-commit`。
-- `astrbot/`、`AstrBot/` 均在 `.gitignore` 中，**不要提交**；trap 复原失败时手工移回。
+- `AstrBot/` 在 `.gitignore` 中，**不要提交**；trap 复原失败时手工移回。
 - isort 首次可能改写 import 分组，重跑一遍确认全部 Passed。
 
 ## 3. GPG 签名提交（同一 shell）
