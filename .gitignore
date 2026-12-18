@@ -42,3 +42,7 @@ Thumbs.db
 .env.local
 AstrBot/
 astrbot/
+
+# 运行时生成的数据文件（非源码）
+data/cmd_config.json
+data/t2i_templates/
