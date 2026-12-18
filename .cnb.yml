@@ -25,6 +25,14 @@ $:
                 script:
                     - npm install -g @tencent-ai/codebuddy-code
                     - echo "CodeBuddy CLI安装完成"
+              - name: 安装Kilo CLI
+                script:
+                    - npm install -g @kilocode/cli
+                    - echo "Kilo CLI安装完成"
+              - name: 安装OpenCode CLI
+                script:
+                    - npm install -g opencode-ai
+                    - echo "OpenCode CLI安装完成"
               - name: 安装Qoder CLI
                 script:
                   - curl -fsSL https://qoder.com/install | bash
@@ -43,12 +51,35 @@ $:
                     - sudo apt-get install -y git-lfs
                     - git lfs install
                     - echo "Git LFS安装完成"
-              - name: 克隆Astrbot并重新克隆
+              - name: 克隆AstrBot并派生包与图仓
+                # 单次克隆同时供两个下游，避免克隆两次：
+                # - conftest 以 /workspace 为 sys.path 根导入 /workspace/astrbot 包（单测）
+                # - code-review-graph stage cd /workspace/AstrBot 建大仓结构图（CRG）
+                # 从克隆内直接派生包目录，两份产物出自同一次克隆。
                 script:
-                  - git clone https://github.com/AstrBotDevs/AstrBot.git /tmp/astrbot-tmp
-                  - cp -r /tmp/astrbot-tmp/astrbot /workspace
-                  - rm -rf /tmp/astrbot-tmp
-                  - git clone https://github.com/AstrBotDevs/AstrBot.git
+                  - git clone --depth 1 https://github.com/AstrBotDevs/AstrBot.git /workspace/AstrBot
+                  - cp -r /workspace/AstrBot/astrbot /workspace/astrbot
+                  - echo "AstrBot 已克隆至 /workspace/AstrBot，astrbot 包已派生至 /workspace/astrbot"
+              - name: 克隆astrbot-plugin-skill到.claude/skills
+                # agent 开发技能仓（skill-astrbot-dev）：SKILL.md 为入口索引，
+                # references/ 为 AstrBot 开发文档。根目录即单 skill 仓库，
+                # 直接克隆到 .claude/skills/<name>/ 满足 Claude Code 技能发现约定。
+                script:
+                    - git clone --depth 1 https://github.com/MeowAndy/astrbot-plugin-skill /workspace/.claude/skills/skill-astrbot-dev
+                    - echo "技能仓已克隆至 /workspace/.claude/skills/skill-astrbot-dev"
+              - name: 克隆astrbot_plugin_developer到.claude/skills
+                # 分阶段开发 AstrBot 插件的技能仓（astrbot_plugin_developer）。
+                # 根目录是 SKILL-CN/EN/DE/... 多语言目录，SKILL.md 只在各语言
+                # 子目录下；技能发现约定要求 <name>/SKILL.md 居于目录根，
+                # 故 clone 到临时目录后把中文版摆正位置，其余语言版不装。
+                script:
+                    - |
+                      set -e
+                      git clone --depth 1 https://github.com/Ni-ShuWu/astrbot_plugin_developer /tmp/astrbot_plugin_developer
+                      mkdir -p /workspace/.claude/skills/astrbot_plugin_developer
+                      cp /tmp/astrbot_plugin_developer/SKILL-CN/SKILL.md /workspace/.claude/skills/astrbot_plugin_developer/SKILL.md
+                      rm -rf /tmp/astrbot_plugin_developer
+                    - echo "技能仓已克隆至 /workspace/.claude/skills/astrbot_plugin_developer"
               - name: 安装code-review-graph并建AstrBot图
                 # CRG 为 agent 提供 AstrBot 源码的结构图索引：改插件时不必整库 grep，
                 # 一次图查询即可定位 plain_result / MessageChain 等契约的调用点与影响半径。
