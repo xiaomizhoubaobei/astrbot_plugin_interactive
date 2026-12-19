@@ -4,23 +4,73 @@
 - CNB 开发容器会把上游 AstrBot 的 ``astrbot/`` 包复制到仓库根，
   pytest 直接跑真实 AstrBot（真实 Star/Event/AstrMessageEvent 等
   API 对象可用），不再依赖 ``pip install -e AstrBot`` 预装。
-- 本地无 AstrBot 时仍可用 FakeEvent/FakeStar 驱动真实业务代码：
-  star 用内存 dict 模拟 get_kv_data/put_kv_data，数据层行为完全真实；
-  仅 star.context.send_message（抽奖/转盘动画）用 no-op 替代。
+- 本地/CI 都没有 astrbot 包时：``_ensure_astrbot`` 自动克隆上游
+  AstrBot 到 ``~/.cache/astrbot-dev`` 并 ``pip install -e``（与
+  .cnb.yml PR 门禁同口径），装好后照常跑真实单测；克隆目录缓存复用，
+  仅首次付出网络成本。装不上则以清晰信息退出，不静默跳过。
 """
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
 
 import pytest
-from astrbot.core.message.components import Plain
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+
+def _ensure_astrbot() -> None:
+    """astrbot 包缺失时自动克隆上游 AstrBot 并 pip install -e。
+
+    与 .cnb.yml PR 门禁同口径（pip install -e /tmp/AstrBot）；
+    克隆目录 ``~/.cache/astrbot-dev`` 缓存复用，仅首次付网络成本。
+    安装后 astrbot 仍不可导入则以清晰信息退出（returncode=1），
+    不静默跳过测试制造假绿。
+    """
+    try:
+        import astrbot  # noqa: F401
+        return
+    except ImportError:
+        pass
+
+    cache = Path.home() / ".cache" / "astrbot-dev"
+    src = cache / "AstrBot"
+    try:
+        if not src.is_dir():
+            cache.mkdir(parents=True, exist_ok=True)
+            print(f"[conftest] astrbot 缺失，克隆上游 AstrBot 至 {src} …")
+            subprocess.run(
+                ["git", "clone", "--depth", "1",
+                 "https://github.com/AstrBotDevs/AstrBot.git", str(src)],
+                check=True,
+            )
+        print(f"[conftest] pip install -e {src} …")
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-q", "-e", str(src)],
+            check=True,
+        )
+        # editable 安装的 .pth finder 在解释器启动时加载，进程内
+        # pip install 写的新 finder 不会生效，故直接把克隆目录插进
+        # sys.path——不依赖 .pth 机制，本进程内立即可 import。
+        if str(src) not in sys.path:
+            sys.path.insert(0, str(src))
+        import astrbot  # noqa: F401
+    except Exception as e:  # 克隆/安装/导入任一环失败
+        pytest.exit(
+            f"[conftest] astrbot 自动安装失败：{type(e).__name__}: {e}\n"
+            "可手动执行：git clone --depth 1 "
+            "https://github.com/AstrBotDevs/AstrBot.git ~/.cache/astrbot-dev/AstrBot"
+            " && pip install -e ~/.cache/astrbot-dev/AstrBot",
+            returncode=1,
+        )
+
+
+_ensure_astrbot()
 
 # 插件源码使用相对导入（``from ..utils...``）——运行时整个目录是
 # astrbot_plugin_interactive 包。测试环境没有 AstrBot 的插件加载器，
@@ -60,6 +110,10 @@ class FakeEvent:
         """
         if self.result is None:
             return ""
+        # Plain 懒导入：断言回包文本才需要它，
+        # 避免无 astrbot 环境下 FakeStar/FakeEvent 内存模式不可用。
+        from astrbot.core.message.components import Plain
+
         return "".join(
             comp.text for comp in self.result.chain if isinstance(comp, Plain)
         )

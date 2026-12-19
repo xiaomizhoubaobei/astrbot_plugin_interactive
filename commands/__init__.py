@@ -8,6 +8,7 @@ from .lottery import LotteryCommand
 from .profile import ProfileCommand
 from .shop import ShopCommand
 from .sign import SignCommand
+from .spin import SpinCommand
 from .use import UseCommand
 
 __all__ = [
@@ -20,5 +21,6 @@ __all__ = [
     "ProfileCommand",
     "ShopCommand",
     "SignCommand",
+    "SpinCommand",
     "UseCommand",
 ]
