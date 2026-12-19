@@ -79,7 +79,7 @@ $:
                       mkdir -p /workspace/.claude/skills/astrbot_plugin_developer
                       cp /tmp/astrbot_plugin_developer/SKILL-CN/SKILL.md /workspace/.claude/skills/astrbot_plugin_developer/SKILL.md
                       rm -rf /tmp/astrbot_plugin_developer
-                    - echo "技能仓已克隆至 /workspace/.claude/skills/astrbot_plugin_developer"
+                      echo "技能仓已克隆至 /workspace/.claude/skills/astrbot_plugin_developer"
               - name: 安装code-review-graph并建AstrBot图
                 # CRG 为 agent 提供 AstrBot 源码的结构图索引：改插件时不必整库 grep，
                 # 一次图查询即可定位 plain_result / MessageChain 等契约的调用点与影响半径。
