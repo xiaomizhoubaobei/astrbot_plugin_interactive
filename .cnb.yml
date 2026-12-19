@@ -33,6 +33,22 @@ $:
                 script:
                     - npm install -g opencode-ai
                     - echo "OpenCode CLI安装完成"
+              - name: 安装OMP CLI
+                # oh-my-pi（Pi 的 fork，Stencil Labs）：Responses 协议一等公民
+                # provider（openai-responses），subagent 为一等公民（Agent Hub /
+                # task fan-out / workflowz）。用官方安装器拉预编译二进制，
+                # 不依赖 bun（npm 包是 bun 包装器，环境缺 bun 时 omp 起不来）。
+                script:
+                    - curl -fsSL https://omp.sh/install | sh
+                    - echo "OMP CLI安装完成"
+              - name: 下载omp配置
+                # ~/.omp/agent/models.yml：jarvis hub provider 配置
+                # （api: openai-responses + discovery 拉 /v1/models 动态目录）。
+                # 与旧 iflow 的 1.json 同口径放 COS 桶根目录，公网可读。
+                script:
+                    - mkdir -p /root/.omp/agent
+                    - curl -o /root/.omp/agent/models.yml https://cnb-1329111128.cos.ap-guangzhou.myqcloud.com/omp-models.yml
+                    - echo "omp 配置已下载至 /root/.omp/agent/models.yml"
               - name: 安装Qoder CLI
                 script:
                   - curl -fsSL https://qoder.com/install | bash
