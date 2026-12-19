@@ -33,7 +33,8 @@ def _ensure_astrbot() -> None:
     不静默跳过测试制造假绿。
     """
     try:
-        import astrbot  # noqa: F401
+        import astrbot
+
         return
     except ImportError:
         pass
@@ -45,8 +46,14 @@ def _ensure_astrbot() -> None:
             cache.mkdir(parents=True, exist_ok=True)
             print(f"[conftest] astrbot 缺失，克隆上游 AstrBot 至 {src} …")
             subprocess.run(
-                ["git", "clone", "--depth", "1",
-                 "https://github.com/AstrBotDevs/AstrBot.git", str(src)],
+                [
+                    "git",
+                    "clone",
+                    "--depth",
+                    "1",
+                    "https://github.com/AstrBotDevs/AstrBot.git",
+                    str(src),
+                ],
                 check=True,
             )
         print(f"[conftest] pip install -e {src} …")
