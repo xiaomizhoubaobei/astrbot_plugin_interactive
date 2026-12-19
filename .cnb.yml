@@ -70,10 +70,17 @@ $:
                     - |
                       set -e
                       export TENCENTCLOUD_SECRET_ID="${TENCENT_SECRET_ID}" TENCENTCLOUD_SECRET_KEY="${TENCENT_SECRET_KEY}"
-                      mkdir -p /root/.omp/agent
+                      target=/root/.omp/agent/models.yml
+                      rm -f "$target"
+                      mkdir -p "$(dirname "$target")"
                       tccli cos download --bucket cnb-1329111128 --region ap-guangzhou \
-                          --cos_key omp-models.yml --local_path /root/.omp/agent/models.yml
-                      echo "omp 配置已下载至 /root/.omp/agent/models.yml"
+                          --cos_key omp-models.yml --local_path "$target"
+                      test -s "$target" || {
+                        echo "❌ OMP 配置下载失败或文件为空" >&2
+                        exit 1
+                      }
+                      chmod 600 "$target"
+                      echo "OMP 配置下载并校验完成：$target"
               - name: 安装Qoder CLI
                 script:
                   - curl -fsSL https://qoder.com/install | bash

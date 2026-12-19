@@ -765,9 +765,17 @@ event.set_result(MessageEventResult().message(...))   # 统一友好回包
 git clone https://github.com/xiaomizhoubaobei/astrbot_plugin_interactive.git
 cd astrbot_plugin_interactive
 
-# 2) 本地联调：将插件放入 AstrBot 的 data/plugins/ 目录即可
-#    （无第三方依赖，无需 pip install；后台可编辑 _conf_schema.json 中的配置）
+# 2) 本地测试使用真实 AstrBot 源码时，先准备上游源码目录 AstrBot/
+#    （CI 会克隆上游源码，并将 AstrBot/astrbot 派生到仓库根目录供导入）
+# 3) 安装 AstrBot 宿主依赖和插件测试依赖，再运行测试
+python -m pip install -r AstrBot/requirements.txt -r requirements-dev.txt
+python -m pytest tests -q
+
+# 只做本地联调：将插件放入 AstrBot 的 data/plugins/ 目录即可
+# 插件运行时无第三方依赖；后台可编辑 _conf_schema.json 中的配置
 ```
+
+使用真实 AstrBot 源码运行测试前，必须安装 `AstrBot/requirements.txt` 中的宿主依赖。只安装本仓库的 `requirements-dev.txt` 会缺少 AstrBot 导入依赖（例如 `deprecated`），导致 `conftest.py` 导入失败。插件测试依赖由 `requirements-dev.txt` 提供。
 
 ---
 
