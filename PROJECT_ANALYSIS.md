@@ -112,23 +112,12 @@
 {
     "schema_version": 2,
     "points": 100,
-    "sign": {
-        "last_date": "",
-        "consecutive_days": 0,
-        "total_days": 0
-    },
-    "games": {
-        "played": 0,
-        "won": 0
-    },
-    "spin": {
-        "total_spins": 0,
-        "free_spin_count": 1,
-        "history": []
-    },
+    "sign": {"last_date": "", "consecutive_days": 0, "total_days": 0},
+    "games": {"played": 0, "won": 0},
+    "spin": {"total_spins": 0, "free_spin_count": 1, "history": []},
     "active_effects": {},
     "achievements": [],
-    "inventory": []
+    "inventory": [],
 }
 ```
 
