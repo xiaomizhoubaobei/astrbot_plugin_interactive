@@ -44,11 +44,16 @@ $:
               - name: 下载omp配置
                 # ~/.omp/agent/models.yml：jarvis hub provider 配置
                 # （api: openai-responses + discovery 拉 /v1/models 动态目录）。
-                # 与旧 iflow 的 1.json 同口径放 COS 桶根目录，公网可读。
+                # 配置含 apiKey，与记忆快照同口径用 tccli 凭证拉取，
+                # 桶保持私有（不像旧 iflow 的 1.json 那样公开在桶根）。
                 script:
-                    - mkdir -p /root/.omp/agent
-                    - curl -o /root/.omp/agent/models.yml https://cnb-1329111128.cos.ap-guangzhou.myqcloud.com/omp-models.yml
-                    - echo "omp 配置已下载至 /root/.omp/agent/models.yml"
+                    - |
+                      set -e
+                      export TENCENTCLOUD_SECRET_ID="${TENCENT_SECRET_ID}" TENCENTCLOUD_SECRET_KEY="${TENCENT_SECRET_KEY}"
+                      mkdir -p /root/.omp/agent
+                      tccli cos download --bucket cnb-1329111128 --region ap-guangzhou \
+                          --cos_key omp-models.yml --local_path /root/.omp/agent/models.yml
+                      echo "omp 配置已下载至 /root/.omp/agent/models.yml"
               - name: 安装Qoder CLI
                 script:
                   - curl -fsSL https://qoder.com/install | bash
