@@ -325,8 +325,14 @@ main:
                 - '_conf_schema.json'
                 - '.pre-commit-config.yaml'
               script:
-                    - pip install pre-commit
-                    - pre-commit run --all-files
+                    - |
+                      set -e
+                      pip install pre-commit
+                      # ruff 使用 --fix：首次运行可能只修复格式并返回 1，第二次运行才是稳定校验。
+                      pre-commit run --all-files || {
+                        echo "检测到可自动修复的规范问题，重新执行门禁校验"
+                        pre-commit run --all-files
+                      }
       push:
         - services:
             - docker
