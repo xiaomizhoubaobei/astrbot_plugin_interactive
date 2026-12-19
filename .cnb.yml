@@ -64,18 +64,16 @@ $:
                 # agent 开发技能仓（skill-astrbot-dev）：SKILL.md 为入口索引，
                 # references/ 为 AstrBot 开发文档。根目录即单 skill 仓库，
                 # 直接克隆到 .claude/skills/<name>/ 满足 Claude Code 技能发现约定。
-                # 幂等守卫：vscode 工作区跨构建持久化，git-save-meta 会把上一轮
-                # 克隆的技能仓作为 untracked 快照恢复，再 clone 撞「目录已存在」
-                # exit 128（cnb-c1b-1ka6gr6ni）。已存在 SKILL.md 则视为就绪跳过。
+                # 每次启动强制重新克隆：技能仓上游更新后，沿用工作区持久化的旧
+                # 快照会让 skill 滞后。vscode 工作区跨构建持久化（git-save-meta
+                # 把上一轮克隆的技能仓作为 untracked 快照恢复），直接 clone 会撞
+                # 「目录已存在」exit 128（cnb-c1b-1ka6gr6ni），故克隆前先 rm -rf。
                 script:
                     - |
                       set -e
-                      if [ -f /workspace/.claude/skills/skill-astrbot-dev/SKILL.md ]; then
-                        echo "技能仓已存在（工作区持久化恢复），跳过克隆"
-                      else
-                        git clone --depth 1 https://github.com/MeowAndy/astrbot-plugin-skill /workspace/.claude/skills/skill-astrbot-dev
-                      fi
-                      echo "技能仓就绪：/workspace/.claude/skills/skill-astrbot-dev"
+                      rm -rf /workspace/.claude/skills/skill-astrbot-dev
+                      git clone --depth 1 https://github.com/MeowAndy/astrbot-plugin-skill /workspace/.claude/skills/skill-astrbot-dev
+                      echo "技能仓已重新克隆：/workspace/.claude/skills/skill-astrbot-dev"
               - name: 克隆astrbot_plugin_developer到.claude/skills
                 # 分阶段开发 AstrBot 插件的技能仓（astrbot_plugin_developer）。
                 # 根目录是 SKILL-CN/EN/DE/... 多语言目录，SKILL.md 只在各语言
@@ -84,6 +82,9 @@ $:
                 script:
                     - |
                       set -e
+                      # 每次启动强制重新克隆：清掉工作区持久化的目标目录，
+                      # 避免 skills 缓存过期（/tmp 不跨构建，无需清理）。
+                      rm -rf /workspace/.claude/skills/astrbot_plugin_developer
                       git clone --depth 1 https://github.com/Ni-ShuWu/astrbot_plugin_developer /tmp/astrbot_plugin_developer
                       mkdir -p /workspace/.claude/skills/astrbot_plugin_developer
                       cp /tmp/astrbot_plugin_developer/SKILL-CN/SKILL.md /workspace/.claude/skills/astrbot_plugin_developer/SKILL.md
