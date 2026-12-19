@@ -46,3 +46,7 @@ astrbot/
 # 运行时生成的数据文件（非源码）
 data/cmd_config.json
 data/t2i_templates/
+
+# 由 .cnb.yml 动态下载的 AstrBot 技能，不纳入 Git 版本控制
+.claude/skills/skill-astrbot-dev/
+.claude/skills/astrbot_plugin_developer/

@@ -22,7 +22,7 @@
 | 局内状态 | 已具备 | `GameManager` 以内存字典保存猜数字状态 |
 | 配置 Schema | 已具备但未闭环 | `_conf_schema.json` 和 `main.py` 有配置，业务大量使用硬编码 |
 | 测试基础 | 已具备 | 14 个测试文件，约 127 个测试函数 |
-| CI | 不完整 | 多个流程安装不存在的 `requirements.txt`，CNB PR 未直接执行 pytest |
+| CI | 不完整 | `requirements.txt` 已存在但为空，CNB PR 未直接执行 pytest，流水线仍需统一依赖校验 |
 | 经济系统 | 高风险 | 限频、并发、写入顺序和奖励消费存在问题 |
 | 文档 | 有漂移 | README、路线图、元数据和实际代码不完全一致 |
 
@@ -49,7 +49,7 @@
 
 | ID | 优先级 | 问题 | 修改内容 | 涉及文件 | 验收条件 |
 |---|---:|---|---|---|---|
-| I0-01 | P0 | CI 引用了不存在的 `requirements.txt` | 添加空的运行时依赖文件，或统一修改 CI 为条件安装 | `requirements.txt`、`.cnb.yml`、`.github/workflows/coverage.yml` | CI 不再因依赖文件不存在而失败 |
+| I0-01 | P0 | 运行时依赖策略未显式校验 | 确认 `requirements.txt` 存在，并明确空文件或实际运行时依赖与开发依赖的边界 | `requirements.txt`、`.cnb.yml`、`.github/workflows/coverage.yml` | 干净环境可以安装依赖，依赖策略与 CI 行为一致 |
 | I0-02 | P0 | CNB PR 流程没有直接执行 pytest | 在 PR 门禁中增加定向测试和完整测试命令 | `.cnb.yml` | Python 代码 PR 必须运行测试 |
 | I0-03 | P1 | 测试 FakeStar 返回可变对象，可能掩盖 KV 覆盖问题 | FakeStar 改为复制后返回、复制后写入，模拟序列化边界 | `conftest.py` | 商店写入顺序问题能够被测试复现 |
 | I0-04 | P1 | 安全扫描结果不阻断合并 | 区分报告型扫描和阻断型扫描，至少对高危 Bandit 问题阻断 | `.github/workflows/security-scan.yml` | 高危安全问题有明确失败状态 |
@@ -59,7 +59,7 @@
 
 | ID | 开发任务 | 实施步骤 | 交付物 |
 |---|---|---|---|
-| D0-01 | 修复运行时依赖入口 | 添加 `requirements.txt`；确认运行时依赖与开发依赖分离 | 可安装的依赖清单 |
+| D0-01 | 验证运行时依赖入口 | 检查 `requirements.txt`、`requirements-dev.txt` 与 CI 安装命令；确认运行时依赖与开发依赖边界 | 可验证的依赖策略 |
 | D0-02 | 统一 CI 安装与测试命令 | 抽取重复 shell 逻辑；在 CNB PR 阶段安装 AstrBot、安装插件依赖并运行 pytest | CNB PR 流程 |
 | D0-03 | 修复 FakeStar 存储语义 | `get_kv_data()` 返回深拷贝，`put_kv_data()` 保存深拷贝，避免测试依赖对象引用 | 真实 KV 边界测试夹具 |
 | D0-04 | 建立基础测试命令 | 固定 `python -m pytest`、覆盖率和 JUnit 输出入口 | 本地 / CI 一致的测试入口 |
@@ -69,7 +69,7 @@
 
 | 用例 ID | 场景 | 测试步骤 | 关键断言 |
 |---|---|---|---|
-| T0-01 | 干净环境安装 | 在无缓存环境执行依赖安装命令 | 不出现 `requirements.txt` 缺失；AstrBot 可导入 |
+| T0-01 | 干净环境安装 | 在无缓存环境执行依赖安装命令 | `requirements.txt` 存在且可安装；AstrBot 可导入 |
 | T0-02 | 全量测试入口 | 执行 `python -m pytest -q` | 测试成功收集并执行；失败返回非零 |
 | T0-03 | KV 隔离语义 | 获取档案后修改返回对象，不调用写入 | FakeStar 中的原档案不改变 |
 | T0-04 | 写入后持久化 | 修改档案并调用 `put_kv_data()` | 再次读取能得到修改值，且返回新对象 |
@@ -372,7 +372,7 @@
 | I5-04 | P1 | 帮助文本与实际命令可能漂移 | 将帮助文本和 README 纳入命令变更检查 | `commands/help.py`、`README.md` | 新增或修改命令必须同步文档 |
 | I5-05 | P1 | 元数据缺少兼容范围 | 补充 AstrBot 版本范围、短描述等发布字段 | `metadata.yaml` | 插件市场元数据完整 |
 | I5-06 | P1 | CNB PR 未直接执行 pytest | 将测试、覆盖率和 lint 纳入 PR 门禁 | `.cnb.yml` | PR 流程能阻断失败测试 |
-| I5-07 | P1 | GitHub coverage 依赖缺失文件 | 依赖修复后验证多 Python 版本流程 | `.github/workflows/coverage.yml` | coverage workflow 能完成测试和报告 |
+| I5-07 | P1 | GitHub coverage 依赖策略未验证 | 验证运行时与开发依赖安装命令一致 | `.github/workflows/coverage.yml`、`requirements*.txt` | coverage workflow 能完成测试和报告 |
 | I5-08 | P2 | 经济边界测试不足 | 增加限频、跨日、并发、旧数据、转盘和物品效果测试 | `tests/` | 核心用户可观察行为均有测试 |
 | I5-09 | P2 | 测试没有覆盖真实 KV 边界 | 保留 FakeStar，同时增加复制语义和覆盖写回测试 | `conftest.py`、`tests/` | 测试不会依赖可变引用巧合通过 |
 | I5-10 | P2 | 安全扫描仅报告不阻断 | 明确安全等级和阻断策略 | `.github/workflows/security-scan.yml` | 高危问题无法静默进入主分支 |
@@ -559,7 +559,7 @@
 | README 路径和行为漂移 | I5-01、I5-02 |
 | 路线图版本和链接过期 | I5-03 |
 | 帮助文本与代码可能漂移 | I5-04 |
-| `requirements.txt` 缺失 | I0-01 |
+| 运行时依赖清单与 CI 安装策略不一致 | I0-01、I5-07 |
 | CNB PR 未执行 pytest | I0-02、I5-06 |
 | FakeStar 掩盖 KV 覆盖问题 | I0-03、I5-09 |
 | 安全扫描不阻断 | I0-04、I5-10 |
