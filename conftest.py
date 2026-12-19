@@ -16,6 +16,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+
 from astrbot.core.message.components import Plain
 
 ROOT = Path(__file__).resolve().parent

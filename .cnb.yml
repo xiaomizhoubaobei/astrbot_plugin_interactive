@@ -55,7 +55,14 @@ $:
                 script:
                     - |
                       set -e
-                      curl -fsSL https://omp.sh/install | sh
+                      installer=/tmp/omp-install.sh
+                      curl -fsSL --retry 3 --retry-all-errors https://omp.sh/install -o "$installer"
+                      test -s "$installer" || {
+                        echo "❌ OMP 安装脚本下载失败或文件为空" >&2
+                        exit 1
+                      }
+                      sh "$installer"
+                      rm -f "$installer"
                       export PATH="$HOME/.local/bin:$PATH"
                       echo 'export PATH="$HOME/.local/bin:$PATH"' >> /root/.bashrc
                       echo 'export PATH="$HOME/.local/bin:$PATH"' >> /root/.profile
@@ -81,6 +88,35 @@ $:
                       }
                       chmod 600 "$target"
                       echo "OMP 配置下载并校验完成：$target"
+              - name: 安装Codex CLI
+                # OpenAI codex（gpt-6.1-sol via jarvis hub，responses 协议）。
+                # npm 全局安装，落点 /usr/bin/codex（默认 PATH 内，无需持久化）。
+                script:
+                    - |
+                      set -e
+                      npm install -g @openai/codex
+                      codex --version
+                      echo "Codex CLI安装完成"
+              - name: 下载codex配置
+                # ~/.codex/config.toml：jarvis provider 配置
+                # （experimental_bearer_token 写死 apiKey + model_catalog_url
+                # 动态目录，与 omp 的 models.yml 同口径）。
+                # 配置含 apiKey，桶已私有，tccli 凭证拉取并落盘校验。
+                script:
+                    - |
+                      set -e
+                      export TENCENTCLOUD_SECRET_ID="${TENCENT_SECRET_ID}" TENCENTCLOUD_SECRET_KEY="${TENCENT_SECRET_KEY}"
+                      target=/root/.codex/config.toml
+                      rm -f "$target"
+                      mkdir -p "$(dirname "$target")"
+                      tccli cos download --bucket cnb-1329111128 --region ap-guangzhou \
+                          --cos_key codex-config.toml --local_path "$target"
+                      test -s "$target" || {
+                        echo "❌ Codex 配置下载失败或文件为空" >&2
+                        exit 1
+                      }
+                      chmod 600 "$target"
+                      echo "Codex 配置下载并校验完成：$target"
               - name: 安装Qoder CLI
                 script:
                   - curl -fsSL https://qoder.com/install | bash

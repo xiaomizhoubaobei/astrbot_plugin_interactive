@@ -165,6 +165,33 @@ log "平台标识：${PLATFORM:-未知}"
 # ------------------------------------------------------------------------------
 # 4. 下载公私钥到安全临时目录（自动清理，无论成功失败）
 # ------------------------------------------------------------------------------
+# 分发 API 返回的密钥链接位于私有 COS 桶（ Anonymous curl 返回 403），
+# 故优先用 tccli + CNB 注入的 TENCENT_SECRET_ID/KEY 凭证下载（与 .cnb.yml
+# 同口径）；tccli 缺失或凭证未注入时回退匿名 curl（兼容公有桶 / 签名 URL
+# 等旧场景）。tccli 退出码不可全信，下载成败统一由调用方落盘校验兜底。
+# 参数：$1 = 密钥 URL，$2 = 本地落盘文件
+download_key() {
+    local url="$1" file="$2"
+    local host bucket region cos_key
+    host="$(printf '%s' "$url" | sed -E 's#https?://([^/]+)/.*#\1#')"
+    bucket="${host%%.*}"
+    region="${host#*.cos.}"; region="${region%.myqcloud.com}"
+    cos_key="${url#*://$host/}"
+    if command -v tccli >/dev/null 2>&1 \
+        && [ -n "${TENCENT_SECRET_ID:-}" ] && [ -n "${TENCENT_SECRET_KEY:-}" ]; then
+        export TENCENTCLOUD_SECRET_ID="${TENCENT_SECRET_ID}" \
+               TENCENTCLOUD_SECRET_KEY="${TENCENT_SECRET_KEY}"
+        retry_run "tccli 凭证下载（私有桶）" \
+            tccli cos download --bucket "$bucket" --region "$region" \
+                --cos_key "$cos_key" --local_path "$file" >/dev/null 2>&1 || true
+        # tccli 退出码不可全信：以落盘文件是否为空为准决定返回值
+        [ -s "$file" ]
+    else
+        retry_run "curl 匿名下载（回退）" \
+            curl -fsSL --connect-timeout 10 --max-time 60 -o "$file" "$url"
+    fi
+}
+
 TMP_DIR="$(mktemp -d)"
 cleanup() { rm -rf "$TMP_DIR"; }
 trap cleanup EXIT INT TERM
@@ -173,12 +200,13 @@ PRIVATE_KEY_FILE="$TMP_DIR/private_key.asc"
 PUBLIC_KEY_FILE="$TMP_DIR/public_key.asc"
 
 log "下载密钥..."
-retry_run "下载私钥" curl -fsSL --connect-timeout 10 --max-time 60 -o "$PRIVATE_KEY_FILE" "$PRIVATE_KEY_URL"
+download_key "$PRIVATE_KEY_URL" "$PRIVATE_KEY_FILE"
 [ -s "$PRIVATE_KEY_FILE" ] || { echo "❌ 私钥文件为空"; exit 1; }
 grep -q 'BEGIN PGP PRIVATE KEY' "$PRIVATE_KEY_FILE" || { echo "❌ 私钥文件格式非法（非 PGP PRIVATE KEY）"; exit 1; }
 
 if [ -n "$PUBLIC_KEY_URL" ] && [ "$PUBLIC_KEY_URL" != "null" ]; then
-    retry_run "下载公钥" curl -fsSL --connect-timeout 10 --max-time 60 -o "$PUBLIC_KEY_FILE" "$PUBLIC_KEY_URL" || warn "公钥下载失败（不影响私钥导入）"
+    download_key "$PUBLIC_KEY_URL" "$PUBLIC_KEY_FILE" \
+        || warn "公钥下载失败（不影响私钥导入）"
 fi
 
 # ------------------------------------------------------------------------------
