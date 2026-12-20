@@ -4,7 +4,8 @@ repos:
   rev: v0.17.6
   hooks:
   - id: ruff
-    args: [--fix]
+    # 固定分组，避免上游源码副本和检出目录名影响本地与 CI 的导入排序。
+    args: [--fix, --config, 'lint.isort.known-third-party = ["astrbot", "astrbot_plugin_interactive"]']
   - id: ruff-format
 
 - repo: https://github.com/pre-commit/pre-commit-hooks
