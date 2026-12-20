@@ -310,6 +310,28 @@ jobs:
           # 自检不通过即红：发出一份自己都不信的包，比不发更糟。
           fail-on-invalid: true
 
+      # 上游 verify 使用 continue-on-error，调用方必须独立拦截无效证据。
+      - name: 检查发布证据
+        shell: bash
+        env:
+          VERIFY_OK: ${{ steps.evidence.outputs.verify-ok }}
+          SIGNATURE_VERIFIED: ${{ steps.evidence.outputs.signature-verified }}
+          BUNDLE_PATH: ${{ steps.evidence.outputs.bundle-path }}
+          SIGNATURE_BUNDLE: ${{ steps.evidence.outputs.signature-bundle }}
+          ANCHOR_FILE: ${{ steps.evidence.outputs.anchor-file }}
+        run: |
+          set -euo pipefail
+          if [[ "$VERIFY_OK" != "true" || "$SIGNATURE_VERIFIED" != "true" ]]; then
+            echo "::error::证据自检或签名验证未通过，禁止发布"
+            exit 1
+          fi
+          for file in "$BUNDLE_PATH" "$SIGNATURE_BUNDLE" "$ANCHOR_FILE"; do
+            if [[ ! -f "$file" || ! -s "$file" ]]; then
+              echo "::error::证据产物缺失或为空，禁止发布"
+              exit 1
+            fi
+          done
+
       # 10. 创建 GitHub Release
       - name: Create Release
         uses: softprops/action-gh-release@v2.5.0
