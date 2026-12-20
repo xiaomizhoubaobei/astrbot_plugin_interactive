@@ -30,6 +30,19 @@
   1. 安装 pre-commit：`pip install pre-commit`
   2. 手动对所有文件运行检查：`pre-commit run --all-files`
 
+- Ruff 检查钩子使用 `ruff-check`，格式化钩子保持 `ruff-format`。
+- **本地修复、CI 校验**：共享钩子配置不带 `--fix`；本地开发时显式使用 `--fix`，检查修改后提交。CI/CD（含 CNB 与 pre-commit.ci）不得给 Ruff 检查添加 `--fix`，也不得通过失败后重跑将未提交的自动修复视为通过。
+- 本地使用与 `.pre-commit-config.yaml` 中 `rev` 一致的 Ruff 版本，仅处理 Git 跟踪的 Python 文件，避免扫描上游源码副本：
+
+  ```bash
+  python -m pip install ruff==0.17.6 pre-commit
+  git ls-files -z -- '*.py' '*.pyi' '*.ipynb' | xargs -0 -r ruff check --fix --force-exclude \
+    --config 'lint.isort.known-third-party = ["astrbot", "astrbot_plugin_interactive"]'
+  pre-commit run --all-files
+  ```
+
+- 若格式化等其他钩子修改了文件，本地检查修改后重新运行至全部通过；CI 单次检查失败即失败。升级 Ruff 时同步更新上述本地版本。
+
 ### 1.5 GPG 签名
 项目开启了 commit 签名。
 
