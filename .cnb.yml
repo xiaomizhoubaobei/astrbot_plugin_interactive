@@ -98,6 +98,8 @@ $:
                         echo "❌ OMP MCP 配置下载失败或文件为空" >&2
                         exit 1
                       }
+                      # 下载成功后立即收紧权限，避免后续校验异常时配置以宽松权限留存。
+                      chmod 600 "$mcp_target"
                       python3 - "$mcp_target" <<'PY'
                       import json
                       import sys
@@ -118,11 +120,10 @@ $:
                               or openviking["url"] != "http://127.0.0.1:1933/mcp"
                           ):
                               raise ValueError("必需的 MCP 字段值不正确")
-                      except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+                      except (KeyError, TypeError, ValueError, OSError) as error:
                           print(f"❌ OMP MCP 配置内容或格式不正确: {error}", file=sys.stderr)
                           raise SystemExit(1) from error
                       PY
-                      chmod 600 "$mcp_target"
                       echo "OMP MCP 配置下载并校验完成：$mcp_target"
               - name: 安装Codex CLI
                 # OpenAI codex（gpt-6.1-sol via jarvis hub，responses 协议）。
