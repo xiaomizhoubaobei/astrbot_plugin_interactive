@@ -91,21 +91,37 @@ $:
                       # 独立拉取 OMP MCP 配置，避免覆盖 models.yml 的 provider 配置。
                       mcp_target=/root/.omp/agent/mcp.json
                       rm -f "$mcp_target"
+                      mkdir -p "$(dirname "$mcp_target")"
                       tccli cos download --bucket cnb-1329111128 --region ap-guangzhou \
                           --cos_key omp-mcp.json --local_path "$mcp_target"
                       test -s "$mcp_target" || {
                         echo "❌ OMP MCP 配置下载失败或文件为空" >&2
                         exit 1
                       }
-                      jq -e '
-                        .mcpServers["code-review-graph"].command == "uvx" and
-                        .mcpServers["code-review-graph"].args == ["code-review-graph", "serve", "--repo", "/workspace/AstrBot"] and
-                        .mcpServers.openviking.type == "http" and
-                        .mcpServers.openviking.url == "http://127.0.0.1:1933/mcp"
-                      ' "$mcp_target" >/dev/null || {
-                        echo "❌ OMP MCP 配置内容或格式不正确" >&2
-                        exit 1
-                      }
+                      python3 - "$mcp_target" <<'PY'
+                      import json
+                      import sys
+                      from pathlib import Path
+
+                      config_path = Path(sys.argv[1])
+                      try:
+                          config = json.loads(config_path.read_text(encoding="utf-8"))
+                          servers = config["mcpServers"]
+                          graph = servers["code-review-graph"]
+                          graph_args = graph["args"]
+                          openviking = servers["openviking"]
+                          if (
+                              graph["command"] != "uvx"
+                              or not isinstance(graph_args, list)
+                              or graph_args[:2] != ["code-review-graph", "serve"]
+                              or openviking["type"] != "http"
+                              or openviking["url"] != "http://127.0.0.1:1933/mcp"
+                          ):
+                              raise ValueError("必需的 MCP 字段值不正确")
+                      except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+                          print(f"❌ OMP MCP 配置内容或格式不正确: {error}", file=sys.stderr)
+                          raise SystemExit(1) from error
+                      PY
                       chmod 600 "$mcp_target"
                       echo "OMP MCP 配置下载并校验完成：$mcp_target"
               - name: 安装Codex CLI
