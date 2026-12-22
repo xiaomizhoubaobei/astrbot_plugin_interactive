@@ -5,18 +5,18 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/CodeQL.yml':
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-python@v6.2.0'
+        - 'actions/setup-python@v7.1.0'
         - 'github/codeql-action@v4.31.9'
         - 'step-security/harden-runner@v2.16.0'
     '.github/workflows/DevSkim.yml':
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-python@v6.2.0'
+        - 'actions/setup-python@v7.1.0'
         - 'github/codeql-action@v4.31.9'
         - 'microsoft/devskim-action@v1.0.16'
         - 'step-security/harden-runner@v2.16.0'
     '.github/workflows/PythonDependencyAudit.yml':
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-python@v6.2.0'
+        - 'actions/setup-python@v7.1.0'
         - 'pypa/gh-action-pip-audit@v1.1.0'
         - 'step-security/harden-runner@v2.16.0'
     '.github/workflows/Scorecard.yml':
@@ -46,7 +46,7 @@ workflows:
         - 'step-security/harden-runner@v2.16.0'
     '.github/workflows/release.yml':
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-python@v6.2.0'
+        - 'actions/setup-python@v7.1.0'
         - 'softprops/action-gh-release@v2.5.0'
         - 'step-security/harden-runner@v2.16.0'
         - 'xiaomizhoubaobei/ci-evidence-pack@v0.0.2'
@@ -56,7 +56,7 @@ workflows:
         - 'trufflesecurity/trufflehog@v3.100.1'
     '.github/workflows/security-scan.yml':
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-python@v6.2.0'
+        - 'actions/setup-python@v7.1.0'
         - 'actions/upload-artifact@v4.6.1'
         - 'step-security/harden-runner@v2.16.0'
     '.github/workflows/stale.yml':
@@ -93,9 +93,9 @@ dependencies:
         commit: 'sha1-bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
         owner_id: 44036562
         repo_id: 177139928
-    'actions/setup-python@v6.2.0':
-        ref: 'v6.2.0'
-        commit: 'sha1-a309ff8b426b58ec0e2a45f0f869d46889d02405'
+    'actions/setup-python@v7.1.0':
+        ref: 'v7.1.0'
+        commit: 'sha1-6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
         owner_id: 44036562
         repo_id: 192625525
     'actions/stale@v5.2.1':
