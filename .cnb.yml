@@ -88,6 +88,26 @@ $:
                       }
                       chmod 600 "$target"
                       echo "OMP 配置下载并校验完成：$target"
+                      # 独立拉取 OMP MCP 配置，避免覆盖 models.yml 的 provider 配置。
+                      mcp_target=/root/.omp/agent/mcp.json
+                      rm -f "$mcp_target"
+                      tccli cos download --bucket cnb-1329111128 --region ap-guangzhou \
+                          --cos_key omp-mcp.json --local_path "$mcp_target"
+                      test -s "$mcp_target" || {
+                        echo "❌ OMP MCP 配置下载失败或文件为空" >&2
+                        exit 1
+                      }
+                      jq -e '
+                        .mcpServers["code-review-graph"].command == "uvx" and
+                        .mcpServers["code-review-graph"].args == ["code-review-graph", "serve", "--repo", "/workspace/AstrBot"] and
+                        .mcpServers.openviking.type == "http" and
+                        .mcpServers.openviking.url == "http://127.0.0.1:1933/mcp"
+                      ' "$mcp_target" >/dev/null || {
+                        echo "❌ OMP MCP 配置内容或格式不正确" >&2
+                        exit 1
+                      }
+                      chmod 600 "$mcp_target"
+                      echo "OMP MCP 配置下载并校验完成：$mcp_target"
               - name: 安装Codex CLI
                 # OpenAI codex（gpt-6.1-sol via jarvis hub，responses 协议）。
                 # npm 全局安装，落点 /usr/bin/codex（默认 PATH 内，无需持久化）。
