@@ -51,7 +51,7 @@ jobs:
       #    该断言直接 exit 1 → 生成证据包步失败 → 创建 Release 被跳过，
       #    现场只剩一句「生成证据包失败」，与真正原因（解释器版本不够）隔了很远。
       - name: 设置 Python
-        uses: actions/setup-python@v6.2.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
 
