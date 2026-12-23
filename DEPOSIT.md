@@ -6,7 +6,7 @@
 - **合约地址**：`0x377e1ffe880072164581de8258864c2df95820e187fbfc84eeb476e966c28e03`
 - **链 ID**：`a00e36c5`（蚂蚁链开放联盟链）
 - **存证组织路径**：`XMZZUZHI/Astrbot`
-- **合约版本**：`1.1.0`
+- **合约版本**：`1.6.0`（`AstrBotPluginDeposit`，支持有效存证更新）
 
 > 说明：本仓库（CNB 侧，`cnb.cool/XMZZUZHI/Astrbot/astrbot_plugin_interactive`）未打 git tag；
 > **git tag 仅存在于 GitHub 镜像仓库**（`metadata.yaml` 的 `repo` 字段所指
@@ -42,10 +42,15 @@
 | 来源 | **GitHub 镜像 tag**（真源） |
 | commit | `0f2dce831245173995e779981cc7414eedced5c2` |
 | 产物摘要 (SHA256) | `f57ad782b3472b6f5d79cc004e8463fe73a2180207778eee8ce8bcc6da5ecb80` |
-| **交易 hash** | `b05512019b75cb90621364d42617bbbf47f43e66e3fef6c0a4c6a7e836f50f1c` |
+| **交易 hash** | `b05512019b75cb90621364d42617bbbf47f43e66e3fef6c0a4c6a7e836f50f1c`（首次存证） |
 | 区块高度 | `182778149` |
 | gasUsed | `546,825` |
 | 上链结果 | `result=0`（成功） |
+| **更新交易 hash** | `eb4801ac29fe93bb768047298d5c71c7bdb5e368d7638be65c03251b5419e9f5`（v1.6.0 `updateEvidence`） |
+| 更新区块高度 | `187922458` |
+| 更新 gasUsed | `195,891` |
+| 更新结果 | `result=0`（成功），`version=2`，`status=0`（有效） |
+| 更新时间 | `2026-12-23 01:14:12.723 +08`（`getEvidenceUpdateInfo(6)`） |
 
 ### tag `v0.0.2`
 
@@ -97,6 +102,15 @@ git archive --format=tar <tag-or-commit> | sha256sum
 python3 scripts/contract_astrbot_plugin.py verify-tx \
   --hash 2f795a8a64c50e93908592d4505df1500952e381ab080bd4a35053121a4852ba --name AstrBotPluginDeposit
 
+# 凭更新交易 hash 还原「本次更新了啥」（#6，v1.6.0）
+python3 scripts/contract_astrbot_plugin.py verify-tx \
+  --hash eb4801ac29fe93bb768047298d5c71c7bdb5e368d7638be65c03251b5419e9f5 \
+  --name AstrBotPluginDeposit
+
+# 查询 #6 的更新元信息（updateTimestamp / version / status）
+python3 scripts/contract_astrbot_plugin.py get-evidence-update-info \
+  --id 6 --name AstrBotPluginDeposit
+
 # 按插件名查询全部存证编号 → 应为 [5,6,7,8]
 python3 scripts/contract_astrbot_plugin.py query-by-plugin \
   --plugin astrbot_plugin_interactive --name AstrBotPluginDeposit
@@ -123,9 +137,13 @@ python3 scripts/contract_astrbot_plugin.py get-evidence-detail \
 | 编号 | 类别 | 版本 | 交易 hash |
 |------|------|------|-----------|
 | `#5` | 插件创建 | — | `ed09f2189f485512092878cf390c1ad5b37d2fffe0c5eb8db13efa8e09d6534b` |
-| `#6` | 版本发布 | `v0.0.1` | `b05512019b75cb90621364d42617bbbf47f43e66e3fef6c0a4c6a7e836f50f1c` |
+| `#6` | 版本发布（`version=2`） | `v0.0.1` | 首次：`b05512019b75cb90621364d42617bbbf47f43e66e3fef6c0a4c6a7e836f50f1c`<br>更新：`eb4801ac29fe93bb768047298d5c71c7bdb5e368d7638be65c03251b5419e9f5` |
 | `#7` | 版本发布 | `v0.0.2` | `b4539979fc07daeec19083b9f0eabfbea35162765dc8e777eb7e55a009ec1a10` |
 | `#8` | 版本发布 | `v0.0.3` | `2f795a8a64c50e93908592d4505df1500952e381ab080bd4a35053121a4852ba` |
+
+> `#6` 于合约升级到 `v1.6.0` 后通过 `updateEvidence` 完成一次同值刷新：
+> 编号 / 存证人 / 原始存证时间保持不变，`version` 由 `1` 递增为 `2`，并首次建立
+> `astrbot_plugin_interactive → XMZZUZHI/Astrbot/astrbot_plugin_interactive` 的插件仓库绑定。
 
 > 后续发布新 tag 时，可由流水线自动完成版本发布存证，无需人工补录。
 
